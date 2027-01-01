@@ -6,6 +6,7 @@
     "dev": "node scripts/token.mjs && wrangler dev",
     "test": "node --test tests/",
     "claves": "node scripts/crear-claves.mjs",
+    "manuales": "python3 scripts/manuales.py",
     "publicar": "node scripts/publicar.mjs"
   },
   "devDependencies": {

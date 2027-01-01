@@ -235,6 +235,66 @@ test("crear, editar, restablecer clave y desactivar una cuenta", async () => {
   assert.equal((await pedir("/api/estado", { metodo: "GET" })).db.usuarios.length, 13);
 });
 
+test("el administrador corrige todo, elimina cuentas y nombra a otros administradores", async () => {
+  const base = { nombre: "Beto Prueba", username: "beto", email: "beto@example.com", carrera: "Ing.", creditosAprobados: 160, hsa: 5 };
+  const r = await accion(maestro, "usuario.crear", base);
+  const id = r.estado.db.usuarios.find((u) => u.username === "beto").id;
+  const ver = (x) => x.estado.db.usuarios.find((u) => u.id === id);
+  assert.equal(ver(r).nivel, 4);
+
+  const e = await accion(maestro, "usuario.editar", {
+    ...base, userId: id, creditosAprobados: 40, nivel: 1, hsa: 3, horasCumplidas: 2.5, puntosExtraManual: -30, insignias: "Uno\n\n Dos \nUno",
+  });
+  assert.equal(e.status, 200, e.error);
+  const u = ver(e);
+  assert.deepEqual([u.creditosAprobados, u.nivel, u.hsa, u.horasCumplidas, u.puntosExtraManual], [40, 1, 3, 2.5, -30]);
+  assert.deepEqual(u.insignias, ["Uno", "Dos"]);
+  assert.equal(u.historialQuincenal.at(-1).finalPP, 220);
+  assert.equal((await accion(maestro, "usuario.editar", { ...base, userId: id, nivel: 9 })).status, 400);
+
+  const ent = await accion(maestro, "entregable.agregar", { userId: id, titulo: "Prueba", horas: 1 });
+  const sin = await accion(maestro, "entregable.eliminar", { userId: id, entregableId: ver(ent).entregables[0].id });
+  assert.equal(ver(sin).entregables.length, 0);
+
+  const a = await accion(maestro, "usuario.crear", { rol: "maestro", nombre: "Otra Admin", username: "otra", email: "otra@example.com" });
+  assert.equal(a.status, 200, a.error);
+  claves.otra = a.credencial.clave;
+  const otra = await activar("otra");
+  assert.equal((await pedir("/api/panel", { metodo: "GET", cookie: otra })).status, 200);
+
+  const yo = a.estado.yo.id;
+  for (const [tipo, args] of [["usuario.eliminar", {}], ["usuario.activar", { activo: false }], ["usuario.clave", {}]]) {
+    assert.equal((await accion(maestro, tipo, { userId: yo, ...args })).status, 409, tipo);
+  }
+  for (const tipo of ["usuario.eliminar", "entregable.eliminar"]) {
+    assert.equal((await accion(omar, tipo, { userId: id })).status, 403, tipo);
+  }
+  assert.equal((await accion(omar, "usuario.crear", { rol: "maestro", nombre: "X", username: "intruso", email: "x@example.com" })).status, 403);
+
+  const otraId = a.estado.db.usuarios.find((x) => x.username === "otra").id;
+  await accion(maestro, "usuario.eliminar", { userId: otraId });
+  assert.equal((await pedir("/api/panel", { metodo: "GET", cookie: otra })).status, 401, "su sesión se cierra");
+  const fin = await accion(maestro, "usuario.eliminar", { userId: id });
+  assert.ok(!fin.estado.db.usuarios.some((x) => x.id === id || x.id === otraId));
+});
+
+test("la instalación crea o recupera un administrador con clave definitiva", async () => {
+  const pedirAdmin = (usuario, token = SETUP) => pedir("/api/instalar", { body: { token, modo: "admin", usuario } });
+  assert.equal((await pedirAdmin("jefe@example.com", "otro")).status, 403);
+  const [c] = (await pedirAdmin("jefe@example.com")).credenciales;
+  assert.equal(c.usuario, "admin");
+  assert.ok(c.clave.length >= 24);
+  const r = await entrar("jefe@example.com", c.clave);
+  assert.equal(r.estado.yo.rol, "maestro");
+  assert.equal(r.estado.yo.debeCambiarClave, false);
+  assert.equal((await accion(r.cookie, "usuario.editar", { userId: r.estado.yo.id, nombre: "Jefe", username: "admin", email: "jefe@example.com" })).status, 200);
+
+  const [c2] = (await pedirAdmin("jefe@example.com")).credenciales;
+  assert.equal((await entrar("admin", c.clave)).status, 401);
+  assert.equal((await entrar("admin", c2.clave)).status, 200);
+  assert.equal((await pedirAdmin("omar")).status, 409);
+});
+
 test("rechaza valores inválidos y orígenes ajenos", async () => {
   for (const [tipo, args] of [
     ["horas.ajustar", { userId: "usr-omar", delta: "abc" }],
@@ -280,6 +340,6 @@ test("bloquea tras 5 contraseñas erradas, incluso si son simultáneas", async (
 
 test("el respaldo no incluye contraseñas", async () => {
   const r = await pedir("/api/respaldo", { metodo: "GET", cookie: maestro });
-  assert.equal(r.usuarios.length, 15);
+  assert.equal(r.usuarios.length, 16);
   assert.ok(!/scrypt|clave_hash|token_hash/.test(JSON.stringify(r)));
 });

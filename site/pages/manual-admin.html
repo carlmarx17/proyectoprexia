@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Manual de administrador · Plataforma PREXIA</title>
-  <meta name="description" content="Cómo gestionar cuentas, puntos, semanas y entregables desde el panel maestro de PREXIA.">
+  <meta name="description" content="Cómo gestionar cuentas, puntos, semanas y entregables desde el panel de administración de PREXIA.">
   <link rel="icon" type="image/png" href="../assets/logos/isotipo-prexia.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,177 +30,287 @@
   </div>
 </header>
 
+<div class="portada">
+  <div class="shell portada-inner">
+    <img class="portada-marca" src="../assets/manual/isotipo-grande.webp" width="1300" height="1460" alt="">
+    <img class="portada-logo" src="../assets/logos/logo-prexia-footer.png" width="900" height="292" alt="PREXIA">
+    <h1 id="contenido" tabindex="-1">Manual de administrador</h1>
+    <p class="entrada">Cómo gestionar cuentas, puntos, semanas y entregables de toda la línea.</p>
+    <div class="manual-acciones">
+      <a class="principal" href="../../manuales/Manual-de-administrador-PREXIA.pdf" download>Descargar en PDF</a>
+      <a href="plataforma-prexia.html">Abrir la plataforma</a>
+    </div>
+    <div class="portada-datos"><a href="https://prexia.prexia-unal.workers.dev">prexia.prexia-unal.workers.dev</a><span>Línea de Consultoría · POA 2026-2</span></div>
+  </div>
+</div>
+
 <main class="shell manual">
   <nav class="manual-indice" aria-labelledby="indice-titulo">
     <h2 id="indice-titulo">En este manual</h2>
     <ol>
-      <li><a href="#empezar">Empezar</a></li>
-      <li><a href="#panel">El panel maestro</a></li>
-      <li><a href="#entregables">Revisar entregables</a></li>
-      <li><a href="#puntos">Horas y puntos</a></li>
-      <li><a href="#multiplicadores">Multiplicadores</a></li>
-      <li><a href="#anotaciones">Incumplimientos</a></li>
-      <li><a href="#semana">Cambiar de semana</a></li>
-      <li><a href="#ascensos">Créditos y ascensos</a></li>
-      <li><a href="#cuentas">Cuentas y claves</a></li>
-      <li><a href="#respaldo">Bitácora, contactos y respaldo</a></li>
-      <li><a href="#semestre">Empezar de cero</a></li>
-      <li><a href="#tecnico">Mantenimiento técnico</a></li>
+      <li><a href="#empezar" data-pag="2">Empezar</a></li>
+      <li><a href="#panel" data-pag="3">El panel de administración</a></li>
+      <li><a href="#entregables" data-pag="4">Revisar entregables</a></li>
+      <li><a href="#puntos" data-pag="4">Horas y puntos</a></li>
+      <li><a href="#multiplicadores" data-pag="5">Multiplicadores</a></li>
+      <li><a href="#anotaciones" data-pag="5">Incumplimientos</a></li>
+      <li><a href="#semana" data-pag="6">Cambiar de semana</a></li>
+      <li><a href="#semestre" data-pag="6">Empezar de cero</a></li>
+      <li><a href="#corregir" data-pag="7">Corregir cualquier dato</a></li>
+      <li><a href="#cuentas" data-pag="8">Cuentas y claves</a></li>
+      <li><a href="#administradores" data-pag="9">Administradores</a></li>
+      <li><a href="#respaldo" data-pag="9">Bitácora, contactos y respaldo</a></li>
+      <li><a href="#tecnico" data-pag="10">Mantenimiento técnico</a></li>
     </ol>
   </nav>
 
   <article class="manual-texto">
-    <h1 id="contenido" tabindex="-1">Manual de administrador</h1>
-    <p class="entrada">Para la coordinación, que entra con la cuenta maestra: gestionar integrantes, puntos, semanas y entregables.</p>
-    <div class="manual-acciones">
-      <a class="principal" href="plataforma-prexia.html">Abrir la plataforma</a>
-      <button type="button" onclick="print()">Imprimir o guardar en PDF</button>
-    </div>
-
     <section id="empezar">
       <h2>Empezar</h2>
-      <ol>
-        <li>Entra en <span class="btn">Iniciar sesión</span> con el usuario <code>maestro</code> y su clave temporal.</li>
-        <li>Crea tu contraseña: mínimo 10 caracteres y sin incluir el usuario.</li>
-        <li>Entrega a cada integrante su usuario y su clave temporal en privado, nunca en un grupo.</li>
-        <li>Borra el archivo de claves cuando las hayas entregado todas.</li>
-      </ol>
-      <p>Pásales también el <a href="manual-usuario.html">manual de usuario</a>.</p>
+      <ol class="pasos">
+          <li>Entra en <a href="https://prexia.prexia-unal.workers.dev/site/pages/plataforma-prexia">la plataforma</a>, pestaña <span class="btn">Iniciar sesión</span>, con tu usuario o correo de administrador.</li>
+          <li>Si tu clave es temporal, el sistema te pedirá crear la tuya: mínimo 10 caracteres y sin incluir el usuario.</li>
+          <li>Entrega a cada integrante su usuario, su clave temporal y el <a href="https://prexia.prexia-unal.workers.dev/site/pages/manual-usuario">manual de usuario</a>. Hazlo en privado, nunca en un grupo.</li>
+          <li>Borra el archivo de claves cuando las hayas entregado todas.</li>
+        </ol>
+      <div class="aviso"><p><strong>Tu cuenta puede cambiar y borrar todo.</strong> No la compartas: si alguien más necesita administrar, <a href="#administradores">créale su propia cuenta</a>. Así la bitácora muestra quién hizo cada cambio.</p></div>
     </section>
 
-    <section id="panel">
-      <h2>El panel maestro</h2>
-      <p>Hay una fila por integrante con sus horas, multiplicadores, anotaciones y cuenta. Puedes filtrar por nivel.</p>
+    <section id="panel" class="pagina">
+      <h2>El panel de administración</h2>
+      <figure class="captura media">
+        <div class="marco"><img src="../assets/manual/panel.webp" width="1800" height="1370" alt="Panel de administración con la semana activa, los indicadores, los filtros, el botón para registrar y los entregables por revisar"><span class="marca" aria-hidden="true" style="left:3.6%;top:20.1%">1</span><span class="marca" aria-hidden="true" style="left:1.6%;top:37.2%">2</span><span class="marca" aria-hidden="true" style="left:2.2%;top:65%">3</span><span class="marca" aria-hidden="true" style="left:2.2%;top:71%">4</span><span class="marca" aria-hidden="true" style="left:1.6%;top:78.5%">5</span></div>
+        <figcaption>Las personas y los datos de las imágenes son inventados.</figcaption>
+      </figure>
+      <ol class="leyenda">
+        <li><strong>Semana activa.</strong> Define la meta de todos.</li>
+        <li><strong>Indicadores.</strong> El resumen de la línea.</li>
+        <li><strong>Filtros.</strong> Muestran un solo nivel.</li>
+        <li><strong>Registrar integrante.</strong> Crea una cuenta nueva.</li>
+        <li><strong>Entregables por revisar.</strong> Lo que espera tu decisión.</li>
+      </ol>
+      <p>Debajo están los administradores y una fila por integrante, con sus horas, multiplicadores, anotaciones y cuenta.</p>
       <ul>
         <li><strong>Todo se guarda solo</strong> y aparece al instante en las pantallas abiertas.</li>
-        <li><span class="btn">Gestionar Expediente</span> abre la vista completa de una persona. Para regresar, pulsa <span class="btn">← Volver a la Matriz Maestra de Todos</span>.</li>
-        <li>En la portada, el botón <span class="btn">Editar aquí</span> permite cambios rápidos sobre el tablero público.</li>
+        <li><span class="btn">Gestionar Expediente</span> abre la vista completa de una persona.</li>
+        <li>En la portada, <span class="btn">Editar aquí</span> permite cambios rápidos sobre el tablero.</li>
       </ul>
-      <p>Ten presente que el tablero es público: muestra horas, puntos y cantidad de anotaciones. No muestra correos ni el motivo de las anotaciones.</p>
+      <p>El tablero es público: muestra horas, puntos y cantidad de anotaciones, pero no correos ni motivos.</p>
     </section>
 
-    <section id="entregables">
+    <section id="entregables" class="pagina">
       <h2>Revisar entregables</h2>
-      <p>Cuando alguien envía un entregable aparece arriba del panel, en <strong>Entregables por revisar</strong>, con lo que sumaría.</p>
+      <p>Cuando alguien envía un entregable aparece en el panel con lo que sumaría.</p>
+      <figure class="captura">
+        <div class="marco"><img src="../assets/manual/pendientes.webp" width="1577" height="257" alt="Un entregable por revisar con los botones Aprobar y Rechazar"></div>
+      </figure>
       <ul>
         <li><span class="btn">Aprobar</span> suma las horas, el multiplicador y la insignia que pidió.</li>
         <li><span class="btn">Rechazar</span> no suma nada. El sistema no pide un motivo, así que explícaselo a la persona.</li>
       </ul>
-      <div class="aviso">
-        <p>La decisión no se puede deshacer. Si aprobaste algo por error, corrige las horas con <span class="btn">-1h</span> y quita el multiplicador a mano.</p>
-      </div>
-      <p>También puedes registrar uno en nombre de alguien: abre su expediente, llena <strong>3. Registrar entregable</strong> y pulsa <span class="btn">Registrar y acreditar</span>. Queda aprobado de inmediato.</p>
+      <p>Para registrar uno en nombre de alguien, abre su expediente, llena <strong>3. Registrar entregable</strong> y pulsa <span class="btn">Registrar y acreditar</span>. Queda aprobado de inmediato. Para borrar uno, pulsa <span class="btn">Eliminar</span> a su lado.</p>
+      <div class="aviso"><p><strong>Si aprobaste algo por error,</strong> eliminar el entregable no quita los puntos que ya sumó. Corrige las horas y la insignia en <span class="btn">Editar datos</span> y quita el multiplicador en la fila.</p></div>
     </section>
 
     <section id="puntos">
       <h2>Horas y puntos</h2>
-      <p>El total es <strong>horas × 100 + bono de multiplicadores + puntos extra − 50 por anotación</strong>, y nunca baja de 0.</p>
-      <div class="tabla">
+      <div class="par">
+        <div>
+        <p>El total es <strong>horas × 100 + multiplicadores + puntos extra − 50 por anotación</strong>, y nunca baja de 0.</p>
+        <p>Las horas se cambian en la columna <strong>Sumar Puntos / Hora</strong>.</p>
+        </div>
+      <figure class="captura">
+        <div class="marco"><img src="../assets/manual/fila-horas.webp" width="726" height="239" alt="Botones de horas en la fila de una integrante"></div>
+      </figure>
+      </div>
+      <div class="tabla dos">
         <table>
-          <caption>Botones de horas</caption>
+          <caption>Botones de la fila</caption>
           <thead><tr><th scope="col">Botón</th><th scope="col">Qué hace</th></tr></thead>
           <tbody>
-            <tr><th scope="row">+1h, +0.5h, -1h</th><td>Suma o resta horas acreditadas.</td></tr>
-            <tr><th scope="row">Pacto</th><td>Deja las horas iguales a las pactadas.</td></tr>
-            <tr><th scope="row">0h</th><td>Deja las horas en 0. No toca multiplicadores ni anotaciones.</td></tr>
-            <tr><th scope="row">Pacto HSA − y +</th><td>Cambia las horas semanales pactadas, de 1 a 12. Cambia también la meta y el valor de los bonos.</td></tr>
-            <tr><th scope="row">+50 PP</th><td>Suma puntos extra sin horas. No hay botón para restarlos: solo se borran al reiniciar la barra.</td></tr>
-            <tr><th scope="row">Reiniciar barra a 0</th><td>Borra horas, puntos extra, multiplicadores, anotaciones e historial de esa persona. Pide confirmación.</td></tr>
+            <tr><th scope="row">+1h, +0.5h, -1h</th><td data-col="Qué hace">Suma o resta horas acreditadas.</td></tr>
+            <tr><th scope="row">Pacto</th><td data-col="Qué hace">Deja las horas iguales a las pactadas.</td></tr>
+            <tr><th scope="row">0h</th><td data-col="Qué hace">Deja las horas en 0. No toca multiplicadores ni anotaciones.</td></tr>
+            <tr><th scope="row">Pacto HSA − y +</th><td data-col="Qué hace">Cambia las horas pactadas (de 1 a 12), la meta y el valor de los bonos.</td></tr>
+            <tr><th scope="row">+50 PP</th><td data-col="Qué hace">Suma puntos extra sin horas. Para restarlos, usa <span class="btn">Editar datos</span>.</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section id="multiplicadores">
+    <section id="multiplicadores" class="pagina">
       <h2>Multiplicadores</h2>
-      <p>En la fila de la persona, pulsa un multiplicador de su nivel o elige cualquiera en <span class="btn">+ Añadir multiplicador de cualquier nivel</span>. Para quitarlo, púlsalo de nuevo.</p>
-      <p>Al acreditarlo gana también una insignia, que se retira si lo quitas. El bono es un porcentaje de su pacto semanal. Las condiciones de cada uno están en el <a href="manual-usuario.html#multiplicadores">manual de usuario</a>.</p>
+      <div class="par">
+        <div>
+        <p>En la fila de la persona, pulsa un multiplicador de su nivel, o elige cualquiera en la lista <span class="btn">+ Añadir multiplicador de cualquier nivel</span>. Para quitarlo, púlsalo de nuevo.</p>
+        <p>Al acreditarlo gana también una insignia, que se retira si lo quitas. El bono es un porcentaje de su pacto semanal.</p>
+        <p>Las condiciones de los 12 están en el <a href="https://prexia.prexia-unal.workers.dev/site/pages/manual-usuario#multiplicadores">manual de usuario</a>.</p>
+        </div>
+      <figure class="captura">
+        <div class="marco"><img src="../assets/manual/fila-mult.webp" width="796" height="319" alt="Multiplicadores en la fila de una integrante, con uno activo"></div>
+      </figure>
+      </div>
     </section>
 
     <section id="anotaciones">
       <h2>Incumplimientos</h2>
-      <p>Se registran por incumplir la fecha y hora de una entrega o encuentro sin justa causa. Cada uno resta 50 PP, y con 3 la barra queda en rojo.</p>
+      <div class="par">
+        <div>
+        <p>Se registran por incumplir la fecha y hora de una entrega o encuentro sin justa causa. Cada uno resta 50 PP, y con 3 la barra queda en rojo.</p>
+        </div>
+      <figure class="captura">
+        <div class="marco"><img src="../assets/manual/fila-anot.webp" width="833" height="205" alt="Botones para agregar o quitar un incumplimiento"></div>
+      </figure>
+      </div>
       <ul>
-        <li><strong>Rápido:</strong> <span class="btn">+1 Incumplimiento (-50 PP)</span> en la fila. Queda sin detalle.</li>
         <li><strong>Con detalle, recomendado:</strong> abre el expediente, escribe qué pasó y pulsa <span class="btn">Registrar Incumplimiento</span>. La persona podrá leerlo.</li>
-        <li><strong>Retirar:</strong> <span class="btn">Quitar última</span> en la fila, o <span class="btn">✕ Quitar</span> junto a una anotación concreta en el expediente. Se devuelven los puntos.</li>
+        <li><strong>Rápido:</strong> <span class="btn">+1 Incumplimiento (-50 PP)</span> en la fila. Queda sin detalle.</li>
+        <li><strong>Retirar:</strong> <span class="btn">Quitar última</span> en la fila, o <span class="btn">✕ Quitar</span> junto a una anotación en el expediente. Se devuelven los puntos.</li>
       </ul>
     </section>
 
-    <section id="semana">
+    <section id="semana" class="pagina">
       <h2>Cambiar de semana</h2>
       <p>Pulsa <span class="btn">+1 Semana</span> en la cabecera del panel. La meta de todos sube 1%, hasta 115% en la semana 16.</p>
-      <div class="aviso">
-        <p><strong>Al cambiar de semana, las horas no vuelven a 0.</strong> Horas, multiplicadores y anotaciones siguen acumulados; solo sube la meta.</p>
-      </div>
-      <p>Si prefieren evaluar cada semana por separado, hazlo en este orden:</p>
-      <ol>
-        <li>Termina de registrar la semana actual. Su resultado queda guardado en el historial de cada persona.</li>
-        <li>Pulsa <span class="btn">+1 Semana</span>.</li>
-        <li>Pulsa <span class="btn">0h</span> en cada integrante y quita los multiplicadores que no sigan vigentes.</li>
-      </ol>
-      <p>Si pulsas <span class="btn">0h</span> antes de avanzar, borras el resultado de la semana que termina.</p>
-      <p>Evita también mover el control a una semana anterior: su historial se reescribe con los valores de hoy.</p>
-    </section>
-
-    <section id="ascensos">
-      <h2>Créditos y ascensos</h2>
-      <p>El nivel se calcula con los créditos aprobados, sobre 172.</p>
-      <ul>
-        <li><span class="btn">+ Aprobar Semestre (+18 créditos)</span>, en el expediente, suma créditos. Si con eso alcanza el siguiente nivel, asciende solo. No pide confirmación.</li>
-        <li><span class="btn">Ascender a Nivel…</span> lo sube de inmediato y ajusta sus créditos al mínimo de ese nivel. Pide confirmación.</li>
-      </ul>
-      <div class="aviso">
-        <p>No hay botón para bajar de nivel ni para restar créditos.</p>
-      </div>
-    </section>
-
-    <section id="cuentas">
-      <h2>Cuentas y claves</h2>
-      <h3>Registrar a alguien</h3>
-      <ol>
-        <li>Pulsa <span class="btn">+ Registrar Nuevo Integrante</span>.</li>
-        <li>Llena nombre, usuario, correo, programa, créditos aprobados y pacto de horas. El nivel se calcula solo.</li>
-        <li>Pulsa <span class="btn">Registrar y crear clave</span>.</li>
-        <li>Copia la clave temporal y entrégala en privado. <strong>Solo se muestra esa vez.</strong></li>
-      </ol>
-      <h3>Alguien olvidó su contraseña</h3>
-      <p>Pulsa <span class="btn">Clave temporal</span> en su fila. La contraseña anterior deja de servir, se cierran sus sesiones y deberá crear una nueva al entrar.</p>
-      <h3>Alguien deja la línea</h3>
-      <p>Pulsa <span class="btn">Desactivar cuenta</span>. Ya no podrá entrar ni aparecerá en el tablero, pero su expediente se conserva y puedes reactivarla. Las cuentas no se eliminan.</p>
-      <h3>Corregir datos</h3>
-      <p><span class="btn">Editar datos</span> cambia nombre, usuario, correo, programa y habilidades. Si cambias el usuario o el correo, avísale: los necesita para entrar.</p>
-    </section>
-
-    <section id="respaldo">
-      <h2>Bitácora, contactos y respaldo</h2>
-      <p>El botón <span class="btn">Bitácora y respaldo</span>, arriba a la derecha, reúne:</p>
-      <ul>
-        <li><strong>Últimos cambios:</strong> los 60 más recientes, con quién los hizo y cuándo.</li>
-        <li><strong>Solicitudes de contacto:</strong> los mensajes del formulario de la portada. No llegan por correo, así que revísalos aquí.</li>
-        <li><strong>Respaldo:</strong> <span class="btn">Descargar copia (JSON)</span> guarda todo, sin contraseñas.</li>
-      </ul>
-      <p>Descarga una copia cada semana y siempre antes de reiniciar barras. Contiene datos personales: guárdala en un lugar privado. La plataforma no tiene un botón para restaurarla; hacerlo requiere apoyo técnico.</p>
+      <div class="aviso"><p><strong>Las horas no vuelven a 0 al cambiar de semana.</strong> Horas, multiplicadores y anotaciones siguen acumulados; solo sube la meta.</p></div>
+      <h3>Si evalúan cada semana por separado</h3>
+      <ol class="pasos">
+          <li>Termina de registrar la semana actual. Su resultado queda guardado en el historial de cada persona.</li>
+          <li>Pulsa <span class="btn">+1 Semana</span>.</li>
+          <li>Pulsa <span class="btn">0h</span> en cada integrante y quita los multiplicadores que no sigan vigentes.</li>
+        </ol>
+      <p>Respeta ese orden: si pulsas <span class="btn">0h</span> antes de avanzar, borras el resultado de la semana que termina. Evita también volver a una semana anterior, porque su historial se reescribe con los valores de hoy.</p>
     </section>
 
     <section id="semestre">
       <h2>Empezar de cero</h2>
       <p>Para un semestre nuevo o después de hacer pruebas:</p>
-      <ol>
-        <li>Descarga un respaldo.</li>
-        <li>Lleva el control de semana a la 1.</li>
-        <li>Pulsa <span class="btn">Reiniciar Todas las Barras a 0 PP</span> y confirma.</li>
-        <li>Desactiva a quienes ya no estén y registra a los nuevos.</li>
-      </ol>
-      <p>Se borran horas, puntos extra, multiplicadores, anotaciones e historial de todos. <strong>Se conservan</strong> cuentas, contraseñas, niveles, insignias, entregables y bitácora.</p>
+      <ol class="pasos">
+          <li>Descarga un respaldo.</li>
+          <li>Lleva el control de semana a la 1.</li>
+          <li>Pulsa <span class="btn">Reiniciar Todas las Barras a 0 PP</span> y confirma.</li>
+          <li>Desactiva a quienes ya no estén y registra a los nuevos.</li>
+        </ol>
+      <div class="tabla dos">
+        <table>
+          <caption>Qué pasa al reiniciar</caption>
+          <thead><tr><th scope="col">Se borra</th><th scope="col">Se conserva</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Horas, puntos extra, multiplicadores, anotaciones e historial</th><td data-col="Se conserva">Cuentas, contraseñas, niveles, insignias, entregables y bitácora</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Para una sola persona, usa <span class="btn">Reiniciar barra a 0</span> en su fila.</p>
     </section>
 
-    <section id="tecnico">
+    <section id="corregir" class="pagina">
+      <h2>Corregir cualquier dato</h2>
+      <p><span class="btn">Editar datos</span>, en la fila de la persona, reúne en un solo formulario todo lo que puedes cambiar.</p>
+      <div class="par">
+        <div>
+        <div class="tabla dos">
+        <table>
+          <caption>Qué corrige cada campo</caption>
+          <thead><tr><th scope="col">Campo</th><th scope="col">Ten en cuenta</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Usuario y correo</th><td data-col="Ten en cuenta">Los necesita para entrar: avísale si los cambias.</td></tr>
+            <tr><th scope="row">Créditos</th><td data-col="Ten en cuenta">Al escribirlos se propone el nivel que corresponde.</td></tr>
+            <tr><th scope="row">Nivel</th><td data-col="Ten en cuenta">Puedes subirlo o bajarlo, aunque no coincida con los créditos.</td></tr>
+            <tr><th scope="row">Pacto de horas</th><td data-col="Ten en cuenta">De 1 a 12 por semana. Cambia la meta.</td></tr>
+            <tr><th scope="row">Horas acreditadas</th><td data-col="Ten en cuenta">El total, no lo que se suma.</td></tr>
+            <tr><th scope="row">Puntos extra</th><td data-col="Ten en cuenta">El total. Un número negativo resta.</td></tr>
+            <tr><th scope="row">Insignias</th><td data-col="Ten en cuenta">Una por línea. Borra la línea para quitarla.</td></tr>
+          </tbody>
+        </table>
+      </div>
+        </div>
+      <figure class="captura">
+        <div class="marco"><img src="../assets/manual/editar.webp" width="1560" height="1536" alt="Formulario Editar datos con todos los campos de una integrante"></div>
+      </figure>
+      </div>
+      <p>Las correcciones de puntos, nivel e insignias quedan anotadas en la bitácora de la persona.</p>
+      <h3>Ascensos rápidos</h3>
+      <ul>
+        <li><span class="btn">+ Aprobar Semestre (+18 créditos)</span>, en el expediente, suma créditos y asciende solo si alcanza el siguiente nivel. No pide confirmación.</li>
+        <li><span class="btn">Ascender a Nivel…</span>, en la fila, sube el nivel de inmediato y ajusta los créditos al mínimo de ese nivel.</li>
+      </ul>
+    </section>
+
+    <section id="cuentas" class="pagina">
+      <h2>Cuentas y claves</h2>
+      <div class="par">
+        <div>
+        <h3 style="margin-top:0">Registrar a alguien</h3>
+        <ol class="pasos">
+          <li>Pulsa <span class="btn">+ Registrar Nuevo Integrante</span>.</li>
+          <li>Llena sus datos. El nivel se calcula con los créditos.</li>
+          <li>Pulsa <span class="btn">Registrar y crear clave</span>.</li>
+          <li>Copia la clave temporal y entrégala en privado. <strong>Solo se muestra esa vez.</strong></li>
+        </ol>
+        </div>
+      <div><figure class="captura">
+        <div class="marco"><img src="../assets/manual/registrar.webp" width="1560" height="944" alt="Formulario para registrar un integrante"></div>
+      </figure><figure class="captura">
+        <div class="marco"><img src="../assets/manual/credencial.webp" width="1040" height="615" alt="Aviso con el usuario y la clave temporal de la cuenta nueva"></div>
+      </figure></div>
+      </div>
+      <h3>Alguien olvidó su contraseña</h3>
+      <p>Pulsa <span class="btn">Clave temporal</span> en su fila. La contraseña anterior deja de servir, se cierran sus sesiones y deberá crear una nueva al entrar.</p>
+      <h3>Alguien deja la línea</h3>
+      <div class="tabla">
+        <table>
+          <caption>Desactivar o eliminar</caption>
+          <thead><tr><th scope="col"></th><th scope="col">Desactivar cuenta</th><th scope="col">Eliminar cuenta</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Puede entrar</th><td data-col="Desactivar cuenta" class="no">No</td><td data-col="Eliminar cuenta" class="no">No</td></tr>
+            <tr><th scope="row">Aparece en el tablero</th><td data-col="Desactivar cuenta" class="no">No</td><td data-col="Eliminar cuenta" class="no">No</td></tr>
+            <tr><th scope="row">Se conservan sus datos</th><td data-col="Desactivar cuenta" class="si">Sí</td><td data-col="Eliminar cuenta" class="no">No</td></tr>
+            <tr><th scope="row">Se puede deshacer</th><td data-col="Desactivar cuenta" class="si">Sí</td><td data-col="Eliminar cuenta" class="no">No</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En la duda, desactiva. Elimina solo cuentas creadas por error o cuando la persona pida borrar sus datos, y descarga antes un <a href="#respaldo">respaldo</a>.</p>
+    </section>
+
+    <section id="administradores" class="pagina">
+      <h2>Administradores</h2>
+      <figure class="captura">
+        <div class="marco"><img src="../assets/manual/admins.webp" width="1598" height="444" alt="Lista de administradores con sus botones"></div>
+      </figure>
+      <ol class="pasos">
+          <li>En el panel, pulsa <span class="btn">+ Agregar administrador</span>.</li>
+          <li>Escribe su nombre, usuario y correo.</li>
+          <li>Entrégale en privado la clave temporal.</li>
+        </ol>
+      <p>Todos los administradores tienen el mismo control, también sobre las cuentas de los demás. No aparecen en el tablero ni suman puntos.</p>
+      <p>Nadie puede desactivar ni eliminar su propia cuenta, así que siempre queda al menos un administrador. Para cambiar tu contraseña usa <span class="btn">Cambiar contraseña</span>, arriba a la derecha.</p>
+    </section>
+
+    <section id="respaldo">
+      <h2>Bitácora, contactos y respaldo</h2>
+      <div class="par">
+        <div>
+        <p>El botón <span class="btn">Bitácora y respaldo</span>, arriba a la derecha, reúne:</p>
+        <ul>
+          <li><strong>Últimos cambios:</strong> los 60 más recientes, con quién los hizo y cuándo.</li>
+          <li><strong>Solicitudes de contacto:</strong> los mensajes del formulario de la portada. No llegan por correo: revísalos aquí.</li>
+          <li><strong>Respaldo:</strong> <span class="btn">Descargar copia (JSON)</span> guarda todo, sin contraseñas.</li>
+        </ul>
+        </div>
+      <figure class="captura">
+        <div class="marco"><img src="../assets/manual/bitacora.webp" width="1560" height="835" alt="Ventana con los últimos cambios, quién los hizo y cuándo"></div>
+      </figure>
+      </div>
+      <div class="aviso"><p><strong>Descarga una copia cada semana</strong> y siempre antes de reiniciar o eliminar. Contiene datos personales: guárdala en un lugar privado. Restaurarla requiere apoyo técnico.</p></div>
+    </section>
+
+    <section id="tecnico" class="pagina">
       <h2>Mantenimiento técnico</h2>
       <p>Solo para quien administra el código. Estos comandos se ejecutan en la carpeta del proyecto, en el computador desde donde se publicó.</p>
-      <h3>Se perdió la clave del maestro</h3>
-      <p><code>npm run claves -- https://prexia.prexia-unal.workers.dev maestro</code></p>
-      <p>Crea una clave temporal y la guarda en un archivo <code>credenciales-*.txt</code>. Necesita el archivo <code>.dev.vars</code>, que solo existe en ese computador: guarda una copia en un lugar seguro y no la subas a Git.</p>
+      <h3>Un administrador perdió su clave</h3>
+      <p>Otro administrador puede darle una temporal desde el panel. Si no hay otro, ejecuta esto con su correo:</p>
+      <p><code>npm run claves -- https://prexia.prexia-unal.workers.dev admin CORREO</code></p>
+      <p>Crea una clave nueva y la guarda en un archivo <code>credenciales-*.txt</code>. Necesita el archivo <code>.dev.vars</code>, que solo existe en ese computador: guarda una copia en un lugar seguro y no la subas a Git.</p>
       <h3>Publicar cambios de la página</h3>
       <p><code>npm run publicar</code></p>
       <p>Actualiza la página y conserva los datos y las contraseñas.</p>

@@ -40,15 +40,20 @@ export function tokenAleatorio() {
 }
 
 // Sin caracteres que se confunden al copiar a mano (0/O, 1/l/I).
-export function claveTemporal() {
+function azar(largo) {
   const abc = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  const out = [];
-  while (out.length < 14) {
+  let out = "";
+  while (out.length < largo) {
     const b = crypto.getRandomValues(new Uint8Array(1))[0];
-    if (b < 256 - (256 % abc.length)) out.push(abc[b % abc.length]);
+    if (b < 256 - (256 % abc.length)) out += abc[b % abc.length];
   }
-  return `${out.slice(0, 5).join("")}-${out.slice(5, 10).join("")}-${out.slice(10).join("")}`;
+  return out;
 }
+
+export const claveTemporal = () => `${azar(5)}-${azar(5)}-${azar(4)}`;
+
+// Para administradores: 24 caracteres al azar más símbolos.
+export const claveFuerte = () => `${azar(6)}#${azar(6)}-${azar(6)}+${azar(6)}`;
 
 export function leerCookie(request) {
   for (const parte of (request.headers.get("Cookie") || "").split(";")) {

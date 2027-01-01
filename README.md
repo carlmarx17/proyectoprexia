@@ -25,12 +25,14 @@ npm run publicar
 La primera publicación crea una clave temporal por cuenta en `credenciales-*.txt`, que no entra a Git.
 Cada persona debe cambiarla al entrar.
 
-Si se pierde la clave del maestro: `npm run claves -- https://DIRECCION maestro`
+Para crear un administrador, o darle una clave nueva si la perdió: `npm run claves -- https://DIRECCION admin CORREO`
 
 ## Manuales
 
 - [Manual de usuario](site/pages/manual-usuario.html), para integrantes.
 - [Manual de administrador](site/pages/manual-admin.html), para la coordinación.
+
+Los PDF para enviar están en [manuales/](manuales/). Si cambias una de esas páginas, vuelve a generarlos con `npm run manuales` (necesita Google Chrome y `pip install pymupdf`).
 
 ## Roles
 

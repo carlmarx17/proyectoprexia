@@ -1205,7 +1205,7 @@
         <div class="kpi-card">
           <span class="kpi-label">Horas Semanales Pactadas</span>
           <strong class="kpi-val" id="pub-kpi-total-hsa">67 HSA</strong>
-          <span class="kpi-foot">Equivalentes a 6,700 PP base / semana</span>
+          <span class="kpi-foot" id="pub-kpi-base-hsa"></span>
         </div>
       </div>
 
@@ -1386,6 +1386,15 @@
       <div class="panel-box" id="pendientes-box" style="margin-bottom:24px;" hidden>
         <h3>Entregables por revisar <span class="stat-pill" id="pendientes-total"></span></h3>
         <div id="pendientes-list" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- ADMINISTRADORES -->
+      <div class="panel-box" style="margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <h3 style="margin:0;">Administradores</h3>
+          <button type="button" class="btn-sm-action" id="btn-nuevo-admin">+ Agregar administrador</button>
+        </div>
+        <div id="admins-list" style="margin-top:12px;"></div>
       </div>
 
       <!-- MATRIZ MAESTRA INTERACTIVA DE TODOS LOS ESTUDIANTES -->
@@ -1637,7 +1646,7 @@
           <label for="us-email">Correo</label>
           <input type="email" id="us-email" name="email" class="field-input" maxlength="160" autocomplete="off" required>
         </div>
-        <div>
+        <div data-integrante>
           <label for="us-carrera">Programa académico</label>
           <input type="text" id="us-carrera" name="carrera" class="field-input" maxlength="120" list="carreras" autocomplete="off">
           <datalist id="carreras">
@@ -1647,17 +1656,38 @@
             <option value="Ingeniería Física"></option>
           </datalist>
         </div>
-        <div data-crear>
+        <div data-integrante>
           <label for="us-creditos">Créditos aprobados (de 172)</label>
           <input type="number" id="us-creditos" name="creditosAprobados" class="field-input" min="0" max="172" value="38" required>
         </div>
-        <div data-crear>
+        <div data-integrante data-editar>
+          <label for="us-nivel">Nivel</label>
+          <select id="us-nivel" name="nivel" class="field-input">
+            <option value="1">Nivel 1 · Operativo</option>
+            <option value="2">Nivel 2 · Gestor</option>
+            <option value="3">Nivel 3 · Consultor Junior</option>
+            <option value="4">Nivel 4 · Líder</option>
+          </select>
+        </div>
+        <div data-integrante>
           <label for="us-hsa">Pacto de horas por semana</label>
           <input type="number" id="us-hsa" name="hsa" class="field-input" min="1" max="12" value="5" required>
         </div>
-        <div style="grid-column:1/-1;">
+        <div data-integrante data-editar>
+          <label for="us-horas">Horas acreditadas</label>
+          <input type="number" id="us-horas" name="horasCumplidas" class="field-input" min="0" max="500" step="0.1" required>
+        </div>
+        <div data-integrante data-editar>
+          <label for="us-extra">Puntos extra (pueden ser negativos)</label>
+          <input type="number" id="us-extra" name="puntosExtraManual" class="field-input" min="-5000" max="5000" step="1" required>
+        </div>
+        <div data-integrante style="grid-column:1/-1;">
           <label for="us-habilidades">Herramientas y habilidades</label>
           <input type="text" id="us-habilidades" name="habilidades" class="field-input" maxlength="400" autocomplete="off">
+        </div>
+        <div data-integrante data-editar style="grid-column:1/-1;">
+          <label for="us-insignias">Insignias, una por línea</label>
+          <textarea id="us-insignias" name="insignias" class="field-input" rows="4" autocomplete="off"></textarea>
         </div>
       </div>
       <div class="login-error" id="us-error" role="alert"></div>
@@ -1762,10 +1792,10 @@
         const statusBadge = isRed
           ? `<span style="color:#dc2626;font-weight:800;">🚨 ROJO (${liq.numAnotaciones}/3 Incumplimientos · -${liq.puntosRestadosPP} PP)</span>`
           : liq.finalPP === 0 && liq.numAnotaciones === 0
-          ? `<span style="color:var(--muted);">En 0 PP · Suma horas o multiplicadores para avanzar</span>`
+          ? `<span style="color:${options.darkBg ? "#c2bddb" : "var(--muted)"};">En 0 PP · Suma horas o multiplicadores para avanzar</span>`
           : liq.superoMeta
-          ? `<span style="color:#0f652e;font-weight:800;">✓ Meta superada (${liq.cumplimientoPct}%)</span>`
-          : `<span style="color:#0284c7;font-weight:700;">Avance: ${liq.cumplimientoPct}% de ${liq.metaSemanaPP} PP</span>`;
+          ? `<span style="color:${options.darkBg ? "var(--mint-light)" : "#0f652e"};font-weight:800;">✓ Meta superada (${liq.cumplimientoPct}%)</span>`
+          : `<span style="color:${options.darkBg ? "#7dd3fc" : "#0369a1"};font-weight:700;">Avance: ${liq.cumplimientoPct}% de ${liq.metaSemanaPP} PP</span>`;
 
         return `
           <div class="perf-bar-inline-box ${isRed ? "is-red-alert" : ""}" style="${options.darkBg ? "background:rgba(15,23,42,0.85);border-color:rgba(255,255,255,0.22);color:#fff;" : ""}">
@@ -1779,7 +1809,7 @@
               <div class="perf-fill-lg ${fillClass}" style="width:${visualWidth}%;"></div>
             </div>
             <div class="perf-breakdown-row" style="${options.darkBg ? "color:rgba(255,255,255,0.82);" : ""}">
-              <span class="pos-tag">+${liq.puntosHoraPP} PP/hora (${liq.horasCumplidas}h${liq.puntosExtraManual ? ` + ${liq.puntosExtraManual} manual` : ""})</span>
+              <span class="pos-tag">+${liq.puntosHoraPP} PP/hora (${liq.horasCumplidas}h${liq.puntosExtraManual ? ` ${liq.puntosExtraManual > 0 ? "+" : "−"} ${Math.abs(liq.puntosExtraManual)} manual` : ""})</span>
               <span class="mult-tag">+${liq.bonoPP} PP mult. (+${liq.bonoPct}%)</span>
               ${
                 liq.numAnotaciones > 0
@@ -1862,6 +1892,7 @@
             ? `${superanMetaCount} cumplen meta · 🚨 ${alertaRojaCount} en Alerta Roja (3+ incumpl.)`
             : `${superanMetaCount} de ${estudiantes.length} cumplen o superan la curva del +1%`;
         document.getElementById("pub-kpi-total-hsa").textContent = `${totalHSA} HSA`;
+        document.getElementById("pub-kpi-base-hsa").textContent = `Equivalen a ${(totalHSA * 100).toLocaleString("es-CO")} PP base por semana`;
 
         document.querySelectorAll("#public-level-filters .filter-pill").forEach((btn) => {
           const f = btn.getAttribute("data-filter");
@@ -2017,9 +2048,10 @@
         document.getElementById("m-kpi-badges").textContent = `${totalBadges} Insignias`;
 
         renderPendientes(estudiantes);
+        renderAdmins(db.usuarios.filter((u) => u.rolSistema === "maestro"), yo.id);
 
         // Las cuentas desactivadas quedan al final y fuera de los indicadores.
-        const inactivos = db.usuarios.filter((u) => u.cuenta && !u.cuenta.activo);
+        const inactivos = db.usuarios.filter((u) => u.rolSistema !== "maestro" && u.cuenta && !u.cuenta.activo);
         const filtered = estudiantes
           .concat(inactivos)
           .filter((u) => currentFilterLevel === "all" || String(u.nivel) === String(currentFilterLevel));
@@ -2031,15 +2063,7 @@
             const liq = PrexiaDB.calcularLiquidacionUsuario(u, sem);
             const cfg = PrexiaDB.LEVELS_CONFIG[u.nivel];
             const cuenta = u.cuenta;
-            const estadoCuenta = !cuenta.activo
-              ? "Cuenta desactivada"
-              : !cuenta.conClave
-              ? "Sin clave asignada"
-              : cuenta.debeCambiar
-              ? "Clave temporal sin cambiar"
-              : cuenta.ultimoIngreso
-              ? `Último ingreso: ${new Date(cuenta.ultimoIngreso).toLocaleDateString("es-CO", { day: "numeric", month: "short" })}`
-              : "Sin ingresos";
+            const estadoCuenta = textoCuenta(cuenta);
 
             // Multiplicadores activos actualmente (pueden ser de cualquier nivel 1..4)
             const activeChips = (liq.multDetalles || [])
@@ -2187,8 +2211,7 @@
                       ⟲ Reiniciar barra a 0
                     </button>
                     <button type="button" class="btn-sm-action" onclick="window.editarUsuario('${u.id}')">Editar datos</button>
-                    <button type="button" class="btn-sm-action" onclick="window.nuevaClave('${u.id}')">Clave temporal</button>
-                    <button type="button" class="btn-sm-action" onclick="window.activarCuenta('${u.id}', ${!cuenta.activo})">${cuenta.activo ? "Desactivar cuenta" : "Activar cuenta"}</button>
+                    ${botonesCuenta(u)}
                   </div>
                 </td>
               </tr>
@@ -2196,6 +2219,38 @@
           })
           .join("");
       }
+
+      function textoCuenta(cuenta) {
+        if (!cuenta.activo) return "Cuenta desactivada";
+        if (!cuenta.conClave) return "Sin clave asignada";
+        if (cuenta.debeCambiar) return "Clave temporal sin cambiar";
+        if (!cuenta.ultimoIngreso) return "Sin ingresos";
+        return `Último ingreso: ${new Date(cuenta.ultimoIngreso).toLocaleDateString("es-CO", { day: "numeric", month: "short" })}`;
+      }
+
+      function renderAdmins(admins, miId) {
+        $("admins-list").innerHTML = admins
+          .map((original) => {
+            const u = esc(original);
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-top:1px solid var(--border);font-family:var(--font-display);font-size:13px;">
+                <div style="flex:1;min-width:220px;overflow-wrap:anywhere;">
+                  <strong style="display:block;font-size:14px;">${u.nombre}${u.id === miId ? " (tu cuenta)" : ""}</strong>
+                  <span style="color:var(--muted);">${u.username} · ${u.email} · ${textoCuenta(u.cuenta)}</span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn-sm-action" onclick="window.editarUsuario('${u.id}')">Editar datos</button>
+                  ${u.id === miId ? "" : botonesCuenta(u)}
+                </div>
+              </div>`;
+          })
+          .join("");
+      }
+
+      const botonesCuenta = (u) => `
+        <button type="button" class="btn-sm-action" onclick="window.nuevaClave('${u.id}')">Clave temporal</button>
+        <button type="button" class="btn-sm-action" onclick="window.activarCuenta('${u.id}', ${!u.cuenta.activo})">${u.cuenta.activo ? "Desactivar cuenta" : "Activar cuenta"}</button>
+        <button type="button" class="btn-sm-action" style="color:#991b1b;border-color:#f87171;" onclick="window.eliminarCuenta('${u.id}')">Eliminar cuenta</button>`;
 
       // ── COLA DE ENTREGABLES POR REVISAR ──
       function renderPendientes(estudiantes) {
@@ -2480,7 +2535,10 @@ ${soloMaestro(`              <div style="display:flex;flex-wrap:wrap;gap:6px;">
                 <strong style="color:var(--ink);display:block;">${e.titulo}</strong>
                 <span style="color:var(--muted);">Semana ${e.semana} · ${e.tipo}</span>
               </div>
-              <span class="lvl-badge lvl-1 ${e.estado === "Pendiente" ? "estado-pendiente" : e.estado === "Rechazado" ? "estado-rechazado" : ""}">${e.estado}</span>
+              <span style="display:flex;align-items:center;gap:8px;">
+                <span class="lvl-badge lvl-1 ${e.estado === "Pendiente" ? "estado-pendiente" : e.estado === "Rechazado" ? "estado-rechazado" : ""}">${e.estado}</span>
+                ${soloMaestro(`<button type="button" class="btn-sm-action" onclick="window.eliminarEntregable('${user.id}', '${e.id}')">Eliminar</button>`)}
+              </span>
             </div>
           `
           )
@@ -2723,8 +2781,18 @@ ${soloMaestro(`              <div style="display:flex;flex-wrap:wrap;gap:6px;">
         }
       };
       window.activarCuenta = async (userId, activo) => {
-        if (!activo && !(await confirmar(`¿Desactivar la cuenta de ${nombreDe(userId)}?`, "No podrá entrar y dejará de aparecer en el tablero. Su expediente se conserva y puedes reactivarla.", "Desactivar"))) return;
+        if (!activo && !(await confirmar(`¿Desactivar la cuenta de ${nombreDe(userId)}?`, "No podrá entrar ni aparecerá en el tablero. Sus datos se conservan y puedes reactivarla.", "Desactivar"))) return;
         ejecutar("usuario.activar", { userId, activo });
+      };
+      window.eliminarCuenta = async (userId) => {
+        if (await confirmar(`¿Eliminar la cuenta de ${nombreDe(userId)}?`, "Se borran para siempre su cuenta, puntos, entregables e historial. No se puede deshacer. Si solo deja la línea, desactívala.", "Eliminar para siempre")) {
+          ejecutar("usuario.eliminar", { userId });
+        }
+      };
+      window.eliminarEntregable = async (userId, entregableId) => {
+        if (await confirmar("¿Eliminar este entregable?", "Se borra el registro y no se puede deshacer. Si ya estaba aprobado, los puntos que sumó se quedan: corrígelos en «Editar datos».", "Eliminar")) {
+          ejecutar("entregable.eliminar", { userId, entregableId });
+        }
       };
       window.nuevaClave = async (userId) => {
         if (await confirmar(`¿Crear una clave temporal para ${nombreDe(userId)}?`, "Su contraseña actual deja de funcionar y se cierran sus sesiones.", "Crear clave")) {
@@ -2753,31 +2821,49 @@ ${soloMaestro(`              <div style="display:flex;flex-wrap:wrap;gap:6px;">
       });
 
       let editandoId = null;
-      function abrirFormUsuario(u) {
+      let creandoAdmin = false;
+      function abrirFormUsuario(u, admin = Boolean(u) && u.rolSistema === "maestro") {
         editandoId = u ? u.id : null;
+        creandoAdmin = !u && admin;
         $("form-usuario").reset();
         $("us-error").style.display = "none";
-        $("dlg-usuario-title").textContent = u ? "Editar datos" : "Registrar integrante";
+        $("dlg-usuario-title").textContent = u ? "Editar datos" : admin ? "Agregar administrador" : "Registrar integrante";
         $("us-guardar").textContent = u ? "Guardar cambios" : "Registrar y crear clave";
-        $("form-usuario").querySelectorAll("[data-crear]").forEach((el) => {
-          el.hidden = Boolean(u);
-          el.querySelector("input").disabled = Boolean(u);
+        // Lo oculto se deshabilita para que ni se valide ni se envíe.
+        $("form-usuario").querySelectorAll("[data-integrante]").forEach((el) => {
+          const fuera = admin || (!u && el.hasAttribute("data-editar"));
+          el.hidden = fuera;
+          el.querySelector("input, select, textarea").disabled = fuera;
         });
         if (u) {
           $("us-nombre").value = u.nombre;
           $("us-username").value = u.username;
           $("us-email").value = u.email;
+        }
+        if (u && !admin) {
           $("us-carrera").value = u.carrera;
           $("us-habilidades").value = u.herramientasHabilidades;
+          $("us-creditos").value = u.creditosAprobados;
+          $("us-nivel").value = u.nivel;
+          $("us-hsa").value = u.hsa;
+          $("us-horas").value = u.horasCumplidas;
+          $("us-extra").value = u.puntosExtraManual;
+          $("us-insignias").value = u.insignias.join("\n");
         }
         $("dlg-usuario").showModal();
       }
       $("btn-nuevo-usuario").addEventListener("click", () => abrirFormUsuario(null));
+      $("btn-nuevo-admin").addEventListener("click", () => abrirFormUsuario(null, true));
+      // Al corregir créditos se propone el nivel que corresponde; se puede cambiar antes de guardar.
+      $("us-creditos").addEventListener("input", (e) => {
+        $("us-nivel").value = PrexiaCore.calcularNivelPorCreditos(Number(e.target.value) || 0);
+      });
       window.editarUsuario = (id) => abrirFormUsuario(PrexiaDB.getDB().usuarios.find((u) => u.id === id));
 
       $("form-usuario").addEventListener("submit", async (e) => {
         e.preventDefault();
         const datos = Object.fromEntries(new FormData(e.target));
+        if (creandoAdmin) datos.rol = "maestro";
         const boton = $("us-guardar");
         boton.disabled = true;
         try {

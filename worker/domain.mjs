@@ -75,6 +75,18 @@ function integrante(db, userId) {
   return u;
 }
 
+// Cualquier cuenta, incluidos otros administradores.
+function cuentaDe(db, userId) {
+  const u = db.usuarios.find((x) => x.id === userId);
+  if (!u) throw new ErrorUsuario("Ese usuario no existe.", 404);
+  return u;
+}
+
+// Nadie puede quedarse sin acceso por error: así siempre queda al menos un administrador.
+function noPropia(u, actor, mensaje) {
+  if (u.id === actor.id) throw new ErrorUsuario(mensaje, 409);
+}
+
 function anotar(user, evento) {
   user.bitacoraCrecimiento.unshift({ fecha: hoy(), evento });
   user.bitacoraCrecimiento.length = Math.min(user.bitacoraCrecimiento.length, MAX_BITACORA);
@@ -381,6 +393,10 @@ export const ACCIONES = {
       const username = nombreUsuario(args.username);
       const email = correo(args.email);
       verificarUnico(db, { username, email });
+      if (args.rol === "maestro") {
+        const u = nuevoAdministrador(db, { nombre, username, email });
+        return listo(u, `Nuevo administrador: ${nombre}`, { nuevaClavePara: u.id });
+      }
       const creditos = entero(args.creditosAprobados, 0, CREDITOS_TOTALES, "Los créditos");
       const hsa = entero(args.hsa, 1, 12, "El pacto de horas");
       const nivel = calcularNivelPorCreditos(creditos, CREDITOS_TOTALES);
@@ -429,24 +445,49 @@ export const ACCIONES = {
   "usuario.editar": {
     rol: "maestro",
     run(db, args) {
-      const u = db.usuarios.find((x) => x.id === args.userId);
-      if (!u) throw new ErrorUsuario("Ese usuario no existe.", 404);
+      const u = cuentaDe(db, args.userId);
       const nombre = texto(args.nombre, 120, { campo: "nombre", requerido: true });
       const username = nombreUsuario(args.username);
       const email = correo(args.email);
       verificarUnico(db, { username, email, excepto: u.id });
       Object.assign(u, { nombre, username, email, correoCaracterizacion: email, avatar: iniciales(nombre) });
+      if (u.rolSistema === "maestro") return listo(u, `Datos de ${nombre} actualizados`);
       u.carrera = texto(args.carrera, 120) || "Por registrar";
       u.herramientasHabilidades = texto(args.habilidades, 400) || "—";
+      corregirProgreso(db, u, args);
       return listo(u, `Datos de ${nombre} actualizados`);
+    },
+  },
+
+  // No se puede deshacer. Para conservar el expediente está usuario.activar.
+  "usuario.eliminar": {
+    rol: "maestro",
+    run(db, { userId }, { actor }) {
+      const u = cuentaDe(db, userId);
+      noPropia(u, actor, "No puedes eliminar tu propia cuenta.");
+      return { cambiados: [], resumen: `Cuenta de ${u.nombre} eliminada`, eliminar: u.id };
+    },
+  },
+
+  // Quita el registro. Los puntos que ya sumó se corrigen aparte.
+  "entregable.eliminar": {
+    rol: "maestro",
+    run(db, { userId, entregableId }) {
+      const u = integrante(db, userId);
+      const idx = u.entregables.findIndex((e) => e.id === entregableId);
+      if (idx < 0) throw new ErrorUsuario("Ese entregable no existe.", 404);
+      const [ent] = u.entregables.splice(idx, 1);
+      anotar(u, `Entregable eliminado: "${ent.titulo}".`);
+      return listo(u, `Entregable de ${u.nombre} eliminado`);
     },
   },
 
   // `cuenta` lo aplica el almacén, porque las credenciales no viven en el expediente.
   "usuario.activar": {
     rol: "maestro",
-    run(db, { userId, activo }) {
-      const u = integrante(db, userId);
+    run(db, { userId, activo }, { actor }) {
+      const u = cuentaDe(db, userId);
+      if (activo !== true) noPropia(u, actor, "No puedes desactivar tu propia cuenta.");
       return listo(u, `Cuenta de ${u.nombre} ${activo === true ? "activada" : "desactivada"}`, {
         cuenta: { id: u.id, activo: activo === true },
       });
@@ -455,12 +496,84 @@ export const ACCIONES = {
 
   "usuario.clave": {
     rol: "maestro",
-    run(db, { userId }) {
-      const u = integrante(db, userId);
+    run(db, { userId }, { actor }) {
+      const u = cuentaDe(db, userId);
+      noPropia(u, actor, "Para tu propia cuenta usa «Cambiar contraseña».");
       return listo(u, `Nueva clave temporal para ${u.nombre}`, { nuevaClavePara: u.id });
     },
   },
 };
+
+export function nuevoAdministrador(db, { nombre, username, email }) {
+  const u = normalizar({
+    id: "usr-" + crypto.randomUUID().slice(0, 12),
+    username,
+    nombre,
+    email,
+    correoCaracterizacion: email,
+    rolSistema: "maestro",
+    cargo: "Administración",
+    avatar: iniciales(nombre),
+  });
+  db.usuarios.push(u);
+  return u;
+}
+
+// Corrección directa de nivel, créditos, puntos e insignias. Solo toca los campos que llegan.
+function corregirProgreso(db, u, args) {
+  const llega = (k) => args[k] !== undefined && args[k] !== null;
+  const cambios = [];
+  if (llega("creditosAprobados")) {
+    const c = entero(args.creditosAprobados, 0, CREDITOS_TOTALES, "Los créditos");
+    if (c !== u.creditosAprobados) {
+      u.creditosAprobados = c;
+      u.porcentajeAvance = Math.round((c / CREDITOS_TOTALES) * 100);
+      u.porcentajeAvanceTexto = u.porcentajeAvance + "%";
+      u.semestre = Math.min(10, Math.max(1, Math.ceil((c / CREDITOS_TOTALES) * 10)));
+      cambios.push(`${c}/${CREDITOS_TOTALES} créditos`);
+    }
+  }
+  if (llega("nivel")) {
+    const n = entero(args.nivel, 1, 4, "El nivel");
+    if (n !== u.nivel) {
+      u.nivel = n;
+      u.cargo = `${LEVELS_CONFIG[n].rol} · ${LEVELS_CONFIG[n].nombre}`;
+      cambios.push(`Nivel ${n}`);
+    }
+  }
+  if (llega("hsa")) {
+    const h = entero(args.hsa, 1, 12, "El pacto de horas");
+    if (h !== u.hsa) {
+      u.hsa = h;
+      u.horasSemanalesTexto = String(h);
+      cambios.push(`pacto de ${h} horas`);
+    }
+  }
+  if (llega("horasCumplidas")) {
+    const h = una(numero(args.horasCumplidas, 0, 500, "Las horas"));
+    if (h !== u.horasCumplidas) {
+      u.horasCumplidas = h;
+      cambios.push(`${h}h acreditadas`);
+    }
+  }
+  if (llega("puntosExtraManual")) {
+    const p = entero(args.puntosExtraManual, -5000, 5000, "Los puntos extra");
+    if (p !== u.puntosExtraManual) {
+      u.puntosExtraManual = p;
+      cambios.push(`${p} PP extra`);
+    }
+  }
+  if (llega("insignias")) {
+    const lista = [...new Set(String(args.insignias).split("\n").map((i) => texto(i, 80)).filter(Boolean))].slice(0, 60);
+    if (lista.join("\n") !== u.insignias.join("\n")) {
+      u.insignias = lista;
+      cambios.push("insignias");
+    }
+  }
+  if (!cambios.length) return;
+  anotar(u, `Corrección de la coordinación: ${cambios.join(", ")}.`);
+  snapshot(u, db.meta.semanaActual);
+}
 
 function iniciales(nombre) {
   const p = nombre.split(/\s+/);

@@ -7,10 +7,11 @@
  */
 import { DurableObject } from "cloudflare:workers";
 import semilla from "../data/prexia-users-db.json";
-import { ACCIONES, ErrorUsuario, correo, normalizar, texto, vistaPublica } from "./domain.mjs";
+import { ACCIONES, ErrorUsuario, correo, normalizar, nuevoAdministrador, texto, vistaPublica } from "./domain.mjs";
 import {
   CLAVE_MINIMA,
   SESION_SEGUNDOS,
+  claveFuerte,
   claveTemporal,
   cookieSesion,
   crearHash,
@@ -395,6 +396,10 @@ export class PrexiaHub extends DurableObject {
           this.sql.exec("UPDATE usuarios SET clave_hash = ?, debe_cambiar = 1 WHERE id = ?", hash, r.nuevaClavePara);
           this.#cerrarSesiones(r.nuevaClavePara);
         }
+        if (r.eliminar) {
+          this.#cerrarSesiones(r.eliminar);
+          this.sql.exec("DELETE FROM usuarios WHERE id = ?", r.eliminar);
+        }
         this.#registrar(r.resumen, actor.nombre);
         return r;
       });
@@ -462,9 +467,10 @@ export class PrexiaHub extends DurableObject {
 
   /**
    * Entrega claves temporales con el secreto SETUP_TOKEN (ver scripts/crear-claves.mjs).
-   * "inicial": a todas las cuentas que aún no tienen clave. "maestro": recupera la del maestro.
+   * "inicial": clave temporal a todas las cuentas que aún no tienen.
+   * "admin": clave definitiva y fuerte para un administrador. Si el correo no existe, crea la cuenta.
    */
-  instalar({ modo, ip, autorizado }) {
+  instalar({ modo, usuario, ip, autorizado }) {
     return this.#intentar(async () => {
       const limite = `instalar:${ip}`;
       if (this.#bloqueado(limite, 5)) throw new ErrorUsuario("Demasiados intentos.", 429);
@@ -472,7 +478,8 @@ export class PrexiaHub extends DurableObject {
         this.#contar(limite, 60 * MIN);
         throw new ErrorUsuario("No autorizado.", 403);
       }
-      const objetivos = this.#filas().filter((f) => (modo === "maestro" ? f.rol === "maestro" : !f.con_clave));
+      if (modo === "admin") return { credenciales: [await this.#claveAdmin(usuario)] };
+      const objetivos = this.#filas().filter((f) => !f.con_clave);
       const credenciales = [];
       for (const f of objetivos) {
         const clave = claveTemporal();
@@ -482,11 +489,36 @@ export class PrexiaHub extends DurableObject {
         credenciales.push({ nombre: f.datos.nombre, usuario: f.datos.username, rol: f.rol, clave });
       }
       if (credenciales.length) {
-        this.#registrar(modo === "maestro" ? "Clave del maestro restablecida" : "Claves iniciales creadas", "Instalación");
+        this.#registrar("Claves iniciales creadas", "Instalación");
       }
       this.#transmitir();
       return { credenciales };
     });
+  }
+
+  async #claveAdmin(usuario) {
+    const id = texto(usuario, 160).toLowerCase();
+    const clave = claveFuerte();
+    const hash = await crearHash(clave);
+    const credencial = this.ctx.storage.transactionSync(() => {
+      const filas = this.#filas();
+      let u = filas.map((f) => f.datos).find((d) => d.username.toLowerCase() === id || (d.email || "").toLowerCase() === id);
+      const nueva = !u;
+      if (u && u.rolSistema !== "maestro") throw new ErrorUsuario("Esa cuenta es de un integrante, no de un administrador.", 409);
+      if (nueva) {
+        const email = correo(id);
+        const libre = !filas.some((f) => f.datos.username.toLowerCase() === "admin");
+        const username = libre ? "admin" : `admin-${crypto.randomUUID().slice(0, 6)}`;
+        u = nuevoAdministrador({ usuarios: [] }, { nombre: "Administración PREXIA", username, email });
+        this.sql.exec("INSERT INTO usuarios (id, datos, rol) VALUES (?, ?, ?)", u.id, JSON.stringify(u), u.rolSistema);
+      }
+      this.sql.exec("UPDATE usuarios SET clave_hash = ?, debe_cambiar = 0, activo = 1 WHERE id = ?", hash, u.id);
+      this.#cerrarSesiones(u.id);
+      this.#registrar(nueva ? `Nuevo administrador: ${u.nombre}` : `Clave de ${u.nombre} restablecida`, "Instalación");
+      return { nombre: u.nombre, usuario: u.username, correo: u.email, rol: u.rolSistema, clave };
+    });
+    this.#transmitir();
+    return credencial;
   }
 }
 
@@ -543,9 +575,9 @@ async function api(request, env, url) {
     return res;
   }
   if (ruta === "POST /api/instalar") {
-    const { token: recibido, modo } = await leerJson(request);
+    const { token: recibido, modo, usuario } = await leerJson(request);
     const autorizado = Boolean(env.SETUP_TOKEN) && (await iguales(recibido, env.SETUP_TOKEN));
-    return responder(await hub.instalar({ modo, ip, autorizado }));
+    return responder(await hub.instalar({ modo, usuario, ip, autorizado }));
   }
 
   if (request.method === "POST") {
