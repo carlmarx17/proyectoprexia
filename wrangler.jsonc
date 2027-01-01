@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "prexia",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node scripts/preparar-sitio.mjs", "watch_dir": ["assets", "site/pages"] },
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/", "/index.html", "/site/*.html", "/site/pages/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "PREXIA_HUB", "class_name": "PrexiaHub" }]
+  },
+  // La versión publicada el 31-dic-2026 usaba PrexiaRealtimeHub; se renombra para no borrar su base.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PrexiaRealtimeHub"] },
+    { "tag": "v2", "renamed_classes": [{ "from": "PrexiaRealtimeHub", "to": "PrexiaHub" }] }
+  ],
+  "observability": { "enabled": true }
+}

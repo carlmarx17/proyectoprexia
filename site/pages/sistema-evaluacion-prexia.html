@@ -400,7 +400,7 @@
             </tr>
           </thead>
           <tbody id="manual-pp-tbody">
-            <!-- Hidratado dinámicamente desde ../assets/prexia-db.js -->
+            <!-- Se llena con los datos en vivo del servidor -->
           </tbody>
         </table>
       </div>
@@ -434,7 +434,8 @@
   </section>
 </main>
 
-<script src="../assets/prexia-db.js"></script>
+<script src="../../assets/prexia-core.js"></script>
+<script src="../../assets/prexia-db.js"></script>
 <script>
   (function() {
     const roleNames = {
@@ -629,7 +630,8 @@
         .filter((u) => u.rolSistema !== 'maestro')
         .sort((a, b) => (a.ordenHoja || 99) - (b.ordenHoja || 99));
 
-      manualTbody.innerHTML = est.map((u, idx) => {
+      manualTbody.innerHTML = est.map((original, idx) => {
+        const u = PrexiaDB.esc(original);
         const liq = PrexiaDB.calcularLiquidacionUsuario(u, sem);
         const cfg = PrexiaDB.LEVELS_CONFIG[u.nivel];
         const num = u.ordenHoja || idx + 1;
@@ -641,7 +643,7 @@
           <tr style="${isRed ? 'background:#fef2f2;' : ''}">
             <td>
               <strong style="color:${isRed ? '#991b1b' : 'var(--ink)'};">${num}. ${u.nombre}</strong><br>
-              <span style="font-size:12px;color:var(--muted);">${liq.correoHoja !== '—' ? liq.correoHoja : 'usr: ' + u.username}</span>
+              <span style="font-size:12px;color:var(--muted);">${u.carrera}</span>
             </td>
             <td style="min-width:260px;">
               <div style="padding:8px 10px;border:1px solid ${isRed ? '#ef4444' : 'var(--border)'};background:${isRed ? '#fee2e2' : '#f8fafc'};border-radius:4px;">
@@ -678,8 +680,8 @@
         `;
       }).join('');
     }
-    PrexiaDB.syncFromCanonicalJSON('../../data/prexia-users-db.json').then(renderManualTable);
-    renderManualTable();
+    PrexiaDB.onRealtimeUpdate(renderManualTable);
+    PrexiaDB.iniciar();
   })();
 </script>
 

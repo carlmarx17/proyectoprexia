@@ -1,0 +1,14 @@
+{
+  "name": "prexia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/token.mjs && wrangler dev",
+    "test": "node --test tests/",
+    "claves": "node scripts/crear-claves.mjs",
+    "publicar": "node scripts/publicar.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

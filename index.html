@@ -5,7 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PREXIA · Semillero de Investigación y Consultoría · UNAL Facultad de Minas</title>
   <link rel="icon" type="image/png" href="assets/logos/isotipo-prexia.png">
-  <meta name="description" content="Semillero de Investigación y Consultoría PREXIA, Facultad de Minas, Universidad Nacional de Colombia Sede Medellín. Consultoría empresarial, investigación aplicada, emprendimiento, eventos internacionales EISI y sistema de evaluación por Puntos Prexia (PP).">
+  <link rel="canonical" href="https://prexia.prexia-unal.workers.dev/">
+  <meta name="theme-color" content="#1f1a3a">
+  <meta name="description" content="Semillero de Investigación y Consultoría PREXIA, Facultad de Minas, Universidad Nacional de Colombia Sede Medellín. Consultoría empresarial, investigación aplicada, emprendimiento, eventos internacionales EISI y sistema en tiempo real de Puntos Prexia (PP).">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="PREXIA · UNAL Facultad de Minas">
+  <meta property="og:title" content="PREXIA · Ciencia aplicada a la industria · UNAL Facultad de Minas">
+  <meta property="og:description" content="Consultoría empresarial, investigación aplicada, encuentros internacionales EISI y plataforma POA de Puntos Prexia (PP) sincronizada en tiempo real.">
+  <meta property="og:url" content="https://prexia.prexia-unal.workers.dev/">
+  <meta property="og:image" content="https://prexia.prexia-unal.workers.dev/assets/photos/grupo-prexia-2024.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PREXIA · Semillero de Investigación y Consultoría · UNAL Minas">
+  <meta name="twitter:description" content="Transformamos el conocimiento de la Facultad de Minas en soluciones reales para las organizaciones colombianas.">
+  <meta name="twitter:image" content="https://prexia.prexia-unal.workers.dev/assets/photos/grupo-prexia-2024.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
@@ -67,6 +80,38 @@
     a {
       color: inherit;
       text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--mint-dark);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 10px;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+    }
+
+    .skip-link:focus {
+      left: var(--margin);
+    }
+
+    .hero-metric-box strong,
+    .sim-ledger td,
+    .sim-total-number,
+    .range-meta strong,
+    #progreso-general table,
+    .live-kpi-val {
+      font-variant-numeric: tabular-nums;
     }
 
     .wrap {
@@ -157,6 +202,48 @@
     .top-cta:hover {
       transform: translateY(-1px);
       opacity: 0.92;
+    }
+
+    .top-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--surface);
+      border: none;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    @keyframes prexiaLivePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.32); opacity: 0.6; }
+    }
+
+    .live-dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint-light);
+      display: inline-block;
+      animation: prexiaLivePulse 2s infinite;
+    }
+
+    @keyframes prexiaRowFlash {
+      0% { background-color: rgba(132, 251, 170, 0.24); }
+      100% { background-color: transparent; }
+    }
+
+    .rt-flash-row {
+      animation: prexiaRowFlash 900ms ease-out;
     }
 
     /* ── HERO EDITORIAL EQUILIBRADO ── */
@@ -1357,8 +1444,26 @@
 
     /* ── RESPONSIVE BREAKPOINTS ── */
     @media (max-width: 1080px) {
+      .mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
       .nav-links {
         display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg);
+        padding: 18px var(--margin) 24px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        box-shadow: 0 18px 36px rgba(31, 26, 58, 0.12);
+      }
+      .nav-links.is-open {
+        display: flex;
       }
       .hero-grid,
       .report-grid,
@@ -1390,8 +1495,12 @@
     }
 
     @media (max-width: 640px) {
-      .brand-mark span.brand-sub {
+      .brand-mark span.brand-sub,
+      .cta-resto {
         display: none;
+      }
+      .mobile-menu-btn {
+        white-space: nowrap;
       }
       .hero-title {
         font-size: clamp(2.1rem, 9.5vw, 3rem);
@@ -1418,6 +1527,7 @@
   </style>
 </head>
 <body>
+  <a href="#inicio" class="skip-link">Saltar al contenido principal</a>
 
   <!-- ══ TOP BAR (ISOTIPO MANUAL DE MARCA + NAVEGACIÓN GLOBAL) ══ -->
   <header class="wrap top-bar">
@@ -1425,18 +1535,21 @@
       <img src="assets/logos/logo-prexia-header.png" alt="Logo oficial PREXIA" style="height:36px;width:auto;">
       <span class="brand-sub">Facultad de Minas · UNAL</span>
     </a>
-    <nav class="nav-links" aria-label="Navegación principal">
+    <nav class="nav-links" id="main-nav-links" aria-label="Navegación principal">
       <a href="#sobre">Quiénes somos</a>
       <a href="#lineas">Las 4 Líneas</a>
       <a href="#consultoria">Consultoría</a>
       <a href="#simulador">Sistema PP</a>
-      <a href="#progreso-general" style="color:var(--mint-dark);">Progreso de Todos</a>
+      <a href="#progreso-general" style="color:var(--mint-dark);">Progreso en Vivo</a>
       <a href="site/pages/plataforma-prexia.html?view=progreso">Plataforma &amp; Login</a>
       <a href="#encuentros">Encuentros EISI</a>
       <a href="#aliados">Aliados</a>
       <a href="site/index.html">Archivo (40)</a>
     </nav>
-    <a href="site/pages/plataforma-prexia.html" class="top-cta">Entrar a Plataforma POA</a>
+    <div class="top-actions-group">
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-expanded="false" aria-controls="main-nav-links">Menú ☰</button>
+      <a href="site/pages/plataforma-prexia.html" class="top-cta">Entrar<span class="cta-resto"> a Plataforma POA</span></a>
+    </div>
   </header>
 
   <!-- ══ HERO: CIENCIA APLICADA A LA INDUSTRIA ══ -->
@@ -1457,12 +1570,11 @@
           Adscrito al Área Curricular de Ingeniería Industrial e Ingeniería Administrativa (Sede Medellín), PREXIA articula cuatro líneas activas de trabajo, seis ediciones del Encuentro Internacional EISI y un modelo propio de gestión por Puntos Prexia (PP).
         </p>
         <div class="hero-actions">
-          <a href="site/pages/plataforma-prexia.html" class="btn-solid">Entrar a Plataforma (Login &amp; Maestro) →</a>
+          <a href="site/pages/plataforma-prexia.html" class="btn-solid">Entrar a la plataforma →</a>
           <a href="#simulador" class="btn-tonal">Simular Puntos Prexia</a>
         </div>
         <div class="hero-quick-links">
-          <a href="#progreso-general" class="link-action" style="color:var(--mint-dark);">Ver Progreso de Todos (Solo Lectura) →</a>
-          <a href="site/pages/plataforma-prexia.html?user=maestro" class="link-action">Vista Usuario Maestro (13 participantes) →</a>
+          <a href="#progreso-general" class="link-action" style="color:var(--mint-dark);">Ver el progreso de la cohorte →</a>
           <a href="site/pages/sistema-evaluacion-prexia.html" class="link-action">Manual Oficial PP (PDF) →</a>
         </div>
       </div>
@@ -1890,27 +2002,48 @@
         </div>
       </div>
 
-      <!-- ── APARTADO DE PROGRESO GENERAL (BARRA JUSTO DESPUÉS DEL NOMBRE · ARRANCA EN 0) ── -->
+      <!-- ── APARTADO DE PROGRESO GENERAL (EN TIEMPO REAL) ── -->
       <div id="progreso-general" style="margin-top:44px;background:var(--field-navy-surface);padding:34px 32px;border-radius:var(--radius);border:1px solid rgba(132,251,170,0.28);">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:18px;margin-bottom:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:18px;margin-bottom:18px;">
           <div>
-            <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(132,251,170,0.14);color:var(--mint-light);border:1px solid rgba(132,251,170,0.35);padding:5px 12px;border-radius:2px;font-family:var(--font-display);font-size:12px;font-weight:800;letter-spacing:0.04em;margin-bottom:10px;">
-              📊 BARRA DE RENDIMIENTO DESDE 0 · UBICADA JUSTO DESPUÉS DEL NOMBRE · MULTIPLICADORES N1 A N4
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px;">
+              <span id="home-cloud-live-pill" style="display:inline-flex;align-items:center;gap:8px;background:rgba(132,251,170,0.16);color:var(--mint-light);border:1px solid rgba(132,251,170,0.4);padding:5px 12px;border-radius:2px;font-family:var(--font-display);font-size:12px;font-weight:800;letter-spacing:0.03em;">
+                <span class="live-dot-pulse" id="home-cloud-dot"></span>
+                <span id="home-cloud-status-label">Conectando...</span>
+              </span>
+              <span id="home-live-week-pill" style="display:inline-flex;align-items:center;background:rgba(255,255,255,0.08);color:#e2e0d8;padding:5px 11px;border-radius:2px;font-family:var(--font-display);font-size:12px;font-weight:700;">
+                Corte activo: Semana 1 · Meta 100%
+              </span>
             </div>
             <h3 style="font-family:var(--font-display);font-size:clamp(1.45rem, 2.4vw, 2rem);font-weight:800;color:#fff;line-height:1.1;">
-              Progreso General · Participantes Línea de Consultoría 2026-2
+              Progreso General en Tiempo Real · Línea de Consultoría 2026-2
             </h3>
             <p style="font-size:15px;color:var(--field-navy-muted);margin-top:6px;max-width:78ch;">
-              La <strong>Barra de Rendimiento (Progreso Puntos Prexia)</strong> se muestra inmediatamente después del nombre de cada participante, arranca desde <strong>0 PP</strong> y avanza a medida que se suman <strong>Puntos / Hora</strong> y <strong>Puntos Multiplicadores (de cualquier nivel N1 a N4)</strong>. Si un participante acumula <strong>3 anotaciones</strong> de <em>Incumplimiento de fecha y hora de entrega o encuentro sin justa causa</em>, su barra y fila se ponen en <strong style="color:#f87171;">ROJO</strong>.
+              Puntos por hora, multiplicadores y anotaciones de cada integrante. Cuando la coordinación registra un cambio, este tablero se actualiza solo.
             </p>
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" id="btn-home-toggle-edit" class="btn-mint" style="padding:11px 16px;border:none;cursor:pointer;">
-              ⚡ Activar Controles Rápidos en Tabla
-            </button>
-            <a href="site/pages/plataforma-prexia.html?user=maestro" class="btn-navy-sec" style="padding:11px 18px;border:1px solid rgba(255,255,255,0.2);">
-              ★ Abrir Panel Maestro Completo →
-            </a>
+            <button type="button" id="btn-home-toggle-edit" class="btn-mint" style="padding:11px 16px;border:none;cursor:pointer;" hidden>Editar aquí</button>
+            <a href="site/pages/plataforma-prexia.html" class="btn-navy-sec" style="padding:11px 18px;border:1px solid rgba(255,255,255,0.2);" id="home-portal-link">Iniciar sesión</a>
+          </div>
+        </div>
+
+        <!-- KPIs de la cohorte en tiempo real -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,calc(50% - 6px)),1fr));gap:12px;margin-bottom:18px;font-family:var(--font-display);">
+          <div style="background:var(--field-navy);padding:14px 16px;border-radius:var(--radius);">
+            <span style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--field-navy-muted);">Puntos PP Liquidados (En Vivo)</span>
+            <strong class="live-kpi-val" id="home-live-total-pp" style="display:block;font-size:22px;font-weight:800;color:var(--mint-light);margin-top:2px;">0 PP</strong>
+            <span id="home-live-target-pp" style="font-size:11px;color:var(--field-navy-muted);">Meta global corte: 6.700 PP</span>
+          </div>
+          <div style="background:var(--field-navy);padding:14px 16px;border-radius:var(--radius);">
+            <span style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--field-navy-muted);">Cumplimiento Promedio</span>
+            <strong class="live-kpi-val" id="home-live-avg-pct" style="display:block;font-size:22px;font-weight:800;color:#fff;margin-top:2px;">0%</strong>
+            <span id="home-live-superan" style="font-size:11px;color:var(--field-navy-muted);">0 cumplen o superan meta</span>
+          </div>
+          <div style="background:var(--field-navy);padding:14px 16px;border-radius:var(--radius);grid-column:span 2;">
+            <span style="display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--field-navy-muted);">Última actualización</span>
+            <strong id="home-live-last-action" style="display:block;font-size:13px;font-weight:700;color:#fff;margin-top:4px;line-height:1.35;">Cargando...</strong>
+            <span id="home-live-last-meta" style="font-size:11px;color:var(--mint-light);"></span>
           </div>
         </div>
 
@@ -1923,7 +2056,7 @@
             <button type="button" class="home-ro-btn" data-filter="2" style="padding:7px 13px;font-family:var(--font-display);font-size:12px;font-weight:700;border-radius:2px;border:1px solid rgba(255,255,255,0.2);background:var(--field-navy);color:#fff;cursor:pointer;">Nivel 2 · Gestor (2)</button>
             <button type="button" class="home-ro-btn" data-filter="1" style="padding:7px 13px;font-family:var(--font-display);font-size:12px;font-weight:700;border-radius:2px;border:1px solid rgba(255,255,255,0.2);background:var(--field-navy);color:#fff;cursor:pointer;">Nivel 1 · Operativo (5)</button>
           </div>
-          <input type="search" id="home-ro-search" placeholder="Buscar por nombre, correo, carrera o habilidad..." style="padding:8px 12px;min-width:260px;background:var(--field-navy);color:#fff;border:1px solid rgba(255,255,255,0.22);border-radius:2px;font-family:var(--font-display);font-size:13px;">
+          <input type="search" id="home-ro-search" aria-label="Buscar participante" placeholder="Buscar por nombre, carrera o habilidad..." style="padding:8px 12px;min-width:260px;background:var(--field-navy);color:#fff;border:1px solid rgba(255,255,255,0.22);border-radius:2px;font-family:var(--font-display);font-size:13px;">
         </div>
 
         <!-- Tabla de Caracterización y Progreso PP (Barra justo después del nombre) -->
@@ -1945,29 +2078,8 @@
           </table>
         </div>
 
-        <!-- Accesos directos por nivel a los perfiles reales -->
-        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;font-family:var(--font-display);margin-top:18px;">
-          <a href="site/pages/plataforma-prexia.html?user=jvalencia" style="background:var(--field-navy-card);padding:14px 16px;border-radius:var(--radius);display:block;border-left:3px solid #84fbaa;">
-            <strong style="color:#fff;font-size:14px;display:block;">Nivel 1 · Operativo (5 integrantes)</strong>
-            <span style="color:var(--mint-light);font-size:12px;font-weight:700;">Jhon A. Valencia · Timi · Dani GTH</span>
-            <span style="color:var(--field-navy-muted);font-size:12px;display:block;margin-top:4px;">+ Sofia · Zuly →</span>
-          </a>
-          <a href="site/pages/plataforma-prexia.html?user=dlozanoy" style="background:var(--field-navy-card);padding:14px 16px;border-radius:var(--radius);display:block;border-left:3px solid #60eaf0;">
-            <strong style="color:#fff;font-size:14px;display:block;">Nivel 2 · Gestor (2 integrantes)</strong>
-            <span style="color:var(--cyan-light);font-size:12px;font-weight:700;">Dahiana Lozano Yepes (38% · 9 HSA)</span>
-            <span style="color:var(--field-navy-muted);font-size:12px;display:block;margin-top:4px;">+ Omar (51% · 2 HSA) →</span>
-          </a>
-          <a href="site/pages/plataforma-prexia.html?user=jvargassan" style="background:var(--field-navy-card);padding:14px 16px;border-radius:var(--radius);display:block;border-left:3px solid #84fbaa;">
-            <strong style="color:#fff;font-size:14px;display:block;">Nivel 3 · Consultor Jr. (5 integrantes)</strong>
-            <span style="color:var(--mint-light);font-size:12px;font-weight:700;">Juan J. Vargas · Brayan M. · Luis D. Yepez</span>
-            <span style="color:var(--field-navy-muted);font-size:12px;display:block;margin-top:4px;">+ Evreydi Orduz · Dana →</span>
-          </a>
-          <a href="site/pages/plataforma-prexia.html?user=juloperag" style="background:var(--field-navy-card);padding:14px 16px;border-radius:var(--radius);display:block;border-left:3px solid #60eaf0;">
-            <strong style="color:#fff;font-size:14px;display:block;">Nivel 4 · Líder (1 integrante)</strong>
-            <span style="color:var(--cyan-light);font-size:12px;font-weight:700;">Julian David Lopera Grisales (96%)</span>
-            <span style="color:var(--field-navy-muted);font-size:12px;display:block;margin-top:4px;">Ingeniería Física · Pacto 7 HSA →</span>
-          </a>
-        </div>
+        <!-- Integrantes por nivel (se llena con los datos en vivo) -->
+        <div id="home-niveles" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px;font-family:var(--font-display);margin-top:18px;"></div>
       </div>
     </div>
   </section>
@@ -2172,11 +2284,11 @@
           <form class="form-stack" id="prexia-contact-form">
             <div class="form-field">
               <label for="cf-name">Nombre completo o empresa</label>
-              <input type="text" id="cf-name" class="form-input" placeholder="Ej. Ana María Gómez / Industrias Antioquia S.A.S." required>
+              <input type="text" id="cf-name" name="name" autocomplete="name" maxlength="160" class="form-input" placeholder="Ej. Ana María Gómez / Industrias Antioquia S.A.S." required>
             </div>
             <div class="form-field">
               <label for="cf-email">Correo electrónico de contacto</label>
-              <input type="email" id="cf-email" class="form-input" placeholder="nombre@unal.edu.co o correo corporativo" required>
+              <input type="email" id="cf-email" name="email" autocomplete="email" maxlength="160" class="form-input" placeholder="nombre@unal.edu.co o correo corporativo" required>
             </div>
             <div class="form-field">
               <label for="cf-topic">Motivo de contacto</label>
@@ -2189,12 +2301,10 @@
             </div>
             <div class="form-field">
               <label for="cf-msg">Detalles de tu consulta o proyecto</label>
-              <textarea id="cf-msg" class="form-input" placeholder="Cuéntanos sobre tu empresa, tu semestre actual o tu propuesta de investigación..." required></textarea>
+              <textarea id="cf-msg" name="message" maxlength="2000" class="form-input" placeholder="Cuéntanos sobre tu empresa, tu semestre actual o tu propuesta de investigación..." required></textarea>
             </div>
             <button type="submit" class="btn-solid" style="width:100%;">Enviar solicitud a PREXIA</button>
-            <div class="form-feedback" id="cf-feedback">
-              Solicitud preparada. Se ha abierto tu cliente de correo hacia prexiaforum_med@unal.edu.co con los datos diligenciados.
-            </div>
+            <div class="form-feedback" id="cf-feedback" role="status"></div>
           </form>
         </div>
 
@@ -2245,14 +2355,14 @@
             Semillero de Investigación, Consultoría y Emprendimiento adscrito al Área Curricular de Ingeniería Industrial e Ingeniería Administrativa de la Facultad de Minas, Universidad Nacional de Colombia · Sede Medellín.
           </p>
           <div class="social-row">
-            <a class="social-btn" href="https://www.linkedin.com" target="_blank" rel="noreferrer" aria-label="LinkedIn PREXIA">
-              <svg viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            <a class="social-btn" href="mailto:prexiaforum_med@unal.edu.co" aria-label="Correo institucional PREXIA UNAL" title="prexiaforum_med@unal.edu.co">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.2-8 5-8-5V6l8 5 8-5v2.2z"/></svg>
             </a>
-            <a class="social-btn" href="https://www.instagram.com" target="_blank" rel="noreferrer" aria-label="Instagram PREXIA">
-              <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.162 6.162 6.162 6.162-2.759 6.162-6.162c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            <a class="social-btn" href="https://minas.medellin.unal.edu.co" target="_blank" rel="noreferrer" aria-label="Facultad de Minas UNAL Medellín" title="Facultad de Minas · UNAL Medellín">
+              <svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 14.18L5 13.36V17l7 4 7-4v-3.64l-7 3.82z"/></svg>
             </a>
-            <a class="social-btn" href="https://www.facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook PREXIA">
-              <svg viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+            <a class="social-btn" href="site/pages/plataforma-prexia.html" aria-label="Plataforma POA en Tiempo Real" title="Plataforma POA Puntos Prexia">
+              <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
             </a>
           </div>
         </div>
@@ -2293,13 +2403,14 @@
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2025 Semillero de Investigación PREXIA · Archivo oficial migrado íntegro desde Google Sites</span>
+        <span>&copy; 2020–2026 Semillero de Investigación PREXIA</span>
         <span>Facultad de Minas · Universidad Nacional de Colombia · Sede Medellín</span>
       </div>
     </div>
   </footer>
 
   <!-- ══ SCRIPTS: BASE DE DATOS PREXIA + MOTION + SIMULADOR PP + TABLERO PROGRESO ══ -->
+  <script src="assets/prexia-core.js"></script>
   <script src="assets/prexia-db.js"></script>
   <script>
     requestAnimationFrame(() => {
@@ -2466,44 +2577,145 @@
 
     filterMultipliersByLevel();
 
-    /* ── TABLA DE PROGRESO GENERAL (#progreso-general) CON BARRA JUSTO DESPUÉS DEL NOMBRE ── */
+    /* ── MENÚ MÓVIL ACCESIBLE ── */
+    (function() {
+      const toggleBtn = document.getElementById('mobile-menu-toggle');
+      const navMenu = document.getElementById('main-nav-links');
+      if (!toggleBtn || !navMenu) return;
+      toggleBtn.addEventListener('click', () => {
+        const open = navMenu.classList.toggle('is-open');
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggleBtn.textContent = open ? 'Cerrar ✕' : 'Menú ☰';
+      });
+      navMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          navMenu.classList.remove('is-open');
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          toggleBtn.textContent = 'Menú ☰';
+        });
+      });
+    })();
+
+    /* ── TABLA DE PROGRESO GENERAL (#progreso-general) EN TIEMPO REAL ── */
     (function() {
       const filterBtns = document.querySelectorAll('.home-ro-btn');
       const searchInput = document.getElementById('home-ro-search');
       const tbody = document.getElementById('home-ro-tbody');
       const btnToggleEdit = document.getElementById('btn-home-toggle-edit');
+      const cloudStatusLabel = document.getElementById('home-cloud-status-label');
+      const cloudDot = document.getElementById('home-cloud-dot');
+      const liveWeekPill = document.getElementById('home-live-week-pill');
+      const liveTotalPP = document.getElementById('home-live-total-pp');
+      const liveTargetPP = document.getElementById('home-live-target-pp');
+      const liveAvgPct = document.getElementById('home-live-avg-pct');
+      const liveSuperan = document.getElementById('home-live-superan');
+      const liveLastAction = document.getElementById('home-live-last-action');
+      const liveLastMeta = document.getElementById('home-live-last-meta');
+
       if (!tbody || typeof PrexiaDB === 'undefined') return;
 
       let activeLevel = 'all';
       let quickEditMode = false;
 
-      if (btnToggleEdit) {
-        btnToggleEdit.addEventListener('click', () => {
-          quickEditMode = !quickEditMode;
-          btnToggleEdit.textContent = quickEditMode
-            ? '✓ Ocultar Controles Rápidos en Tabla'
-            : '⚡ Activar Controles Rápidos en Tabla';
-          renderHomeProgressTable();
-        });
+      btnToggleEdit.addEventListener('click', () => {
+        quickEditMode = !quickEditMode;
+        renderHomeProgressTable(false);
+      });
+
+      function updateHomeCloudBanner() {
+        const st = PrexiaDB.getEstado();
+        const yo = PrexiaDB.getSesion();
+        const esMaestro = Boolean(yo && yo.rol === 'maestro' && !yo.debeCambiarClave);
+        if (!esMaestro) quickEditMode = false;
+        btnToggleEdit.hidden = !esMaestro;
+        btnToggleEdit.textContent = quickEditMode ? 'Terminar edición' : 'Editar aquí';
+        document.getElementById('home-portal-link').textContent = esMaestro ? 'Abrir panel maestro' : yo ? 'Abrir mi expediente' : 'Iniciar sesión';
+
+        const enVivo = st.conexion === 'en-vivo';
+        cloudStatusLabel.textContent = enVivo
+          ? `En vivo · ${st.enLinea} en línea`
+          : st.conexion === 'conectando' ? 'Conectando...' : 'Sin conexión · reintentando';
+        cloudDot.style.background = enVivo ? 'var(--mint-light)' : '#fbbf24';
+        liveLastAction.textContent = !st.listo
+          ? (enVivo ? 'Cargando...' : 'No se pudo cargar el tablero todavía.')
+          : st.ultimaAccion ? st.ultimaAccion.accion : 'Tablero de la cohorte al día.';
+        liveLastMeta.textContent = st.actualizado
+          ? `${st.ultimaAccion ? st.ultimaAccion.actor + ' · ' : ''}${new Date(st.actualizado).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}`
+          : '';
       }
 
-      function renderHomeProgressTable() {
+      function renderNiveles(estudiantes) {
+        document.getElementById('home-niveles').innerHTML = [1, 2, 3, 4]
+          .map((n) => {
+            const cfg = PrexiaDB.LEVELS_CONFIG[n];
+            const gente = estudiantes.filter((u) => u.nivel === n);
+            return `
+              <div style="background:var(--field-navy-card);padding:14px 16px;border-radius:var(--radius);">
+                <strong style="color:#fff;font-size:14px;display:block;">Nivel ${n} · ${cfg.rol} (${gente.length})</strong>
+                <span style="color:var(--field-navy-muted);font-size:12px;line-height:1.5;">${gente.map((u) => PrexiaDB.esc(u.nombre)).join(' · ') || 'Sin integrantes'}</span>
+              </div>`;
+          })
+          .join('');
+      }
+
+      function renderHomeProgressTable(flashUpdate) {
         const db = PrexiaDB.getDB();
-        const sem = db.meta.semanaActual || 6;
+        const sem = db.meta.semanaActual || 1;
+        const exigenciaPct = 100 + (sem - 1);
         const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
 
         const estudiantes = db.usuarios
-          .filter((u) => u.rolSistema !== 'maestro')
+          .filter((u) => u.rolSistema !== 'maestro' && !(u.cuenta && !u.cuenta.activo))
           .sort((a, b) => (a.ordenHoja || 99) - (b.ordenHoja || 99));
+
+        const counts = { all: estudiantes.length, 1: 0, 2: 0, 3: 0, 4: 0 };
+        let sumPP = 0;
+        let sumMeta = 0;
+        let sumPct = 0;
+        let superan = 0;
+        let rojos = 0;
+
+        estudiantes.forEach((u) => {
+          counts[u.nivel] = (counts[u.nivel] || 0) + 1;
+          const l = PrexiaDB.calcularLiquidacionUsuario(u, sem);
+          sumPP += l.finalPP;
+          sumMeta += l.metaSemanaPP;
+          sumPct += l.cumplimientoPct;
+          if (l.superoMeta) superan += 1;
+          if (l.enAlertaRoja) rojos += 1;
+        });
+
+        if (liveWeekPill) liveWeekPill.textContent = `Corte activo: Semana ${sem} · Exigencia ${exigenciaPct}%`;
+        if (liveTotalPP) liveTotalPP.textContent = `${sumPP.toLocaleString('es-CO')} PP`;
+        if (liveTargetPP) liveTargetPP.textContent = `Meta global Semana ${sem}: ${sumMeta.toLocaleString('es-CO')} PP`;
+        if (liveAvgPct) liveAvgPct.textContent = `${estudiantes.length ? Math.round(sumPct / estudiantes.length) : 0}%`;
+        if (liveSuperan) {
+          liveSuperan.textContent = rojos > 0
+            ? `${superan} cumplen meta · 🚨 ${rojos} en alerta roja`
+            : `${superan} de ${estudiantes.length} cumplen o superan la meta`;
+        }
+
+        filterBtns.forEach((btn) => {
+          const f = btn.getAttribute('data-filter') || 'all';
+          if (f === 'all') btn.textContent = `Todos (${counts.all})`;
+          else if (f === '4') btn.textContent = `Nivel 4 · Líder (${counts[4]})`;
+          else if (f === '3') btn.textContent = `Nivel 3 · Consultor Jr. (${counts[3]})`;
+          else if (f === '2') btn.textContent = `Nivel 2 · Gestor (${counts[2]})`;
+          else if (f === '1') btn.textContent = `Nivel 1 · Operativo (${counts[1]})`;
+        });
+
+        updateHomeCloudBanner();
+        renderNiveles(estudiantes);
 
         const rowsHtml = estudiantes
           .filter((u) => {
             const matchLvl = activeLevel === 'all' || String(u.nivel) === String(activeLevel);
-            const haystack = (u.nombre + ' ' + (u.correoCaracterizacion || '') + ' ' + (u.carrera || '') + ' ' + (u.herramientasHabilidades || '')).toLowerCase();
+            const haystack = (u.nombre + ' ' + (u.carrera || '') + ' ' + (u.herramientasHabilidades || '')).toLowerCase();
             const matchQ = !q || haystack.includes(q);
             return matchLvl && matchQ;
           })
-          .map((u, idx) => {
+          .map((original, idx) => {
+            const u = PrexiaDB.esc(original);
             const liq = PrexiaDB.calcularLiquidacionUsuario(u, sem);
             const cfg = PrexiaDB.LEVELS_CONFIG[u.nivel];
             const num = u.ordenHoja || idx + 1;
@@ -2533,13 +2745,11 @@
               .join('');
 
             return `
-              <tr data-level="${u.nivel}" style="${isRed ? 'background:rgba(220,38,38,0.16);' : ''}">
+              <tr data-level="${u.nivel}" class="${flashUpdate ? 'rt-flash-row' : ''}" style="${isRed ? 'background:rgba(220,38,38,0.16);' : ''}">
                 <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,0.08);font-family:var(--font-display);">
                   <strong style="color:${isRed ? '#fca5a5' : '#fff'};font-size:14px;display:block;">${num}. ${u.nombre}</strong>
-                  <span style="color:var(--field-navy-muted);font-family:monospace;font-size:11px;">${liq.correoHoja !== '—' ? liq.correoHoja : 'usr: ' + u.username}</span>
                 </td>
                 <td style="padding:12px 14px;border-top:1px solid rgba(255,255,255,0.08);min-width:280px;">
-                  <!-- Barra de rendimiento justo después del nombre (arranca desde 0) -->
                   <div style="background:${isRed ? 'rgba(220,38,38,0.22)' : 'rgba(255,255,255,0.05)'};border:1px solid ${isRed ? '#ef4444' : 'rgba(255,255,255,0.14)'};padding:8px 10px;border-radius:4px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-display);font-size:12px;margin-bottom:5px;">
                       <strong style="color:#fff;">${liq.finalPP} / ${liq.metaSemanaPP} PP (${liq.barraPct}%)</strong>
@@ -2605,25 +2815,21 @@
         tbody.innerHTML = rowsHtml;
       }
 
-      window.homeAddHour = function(userId, delta) {
-        PrexiaDB.ajustarHorasCumplidas(userId, delta);
-        renderHomeProgressTable();
-      };
-      window.homeToggleMult = function(userId, multId) {
-        PrexiaDB.toggleMultiplicador(userId, multId);
-        renderHomeProgressTable();
-      };
-      window.homeAddPenalty = function(userId) {
-        PrexiaDB.agregarAnotacionIncumplimiento(userId, { puntosRestados: 50 });
-        renderHomeProgressTable();
-      };
-      window.homeRemovePenalty = function(userId) {
-        PrexiaDB.eliminarAnotacionIncumplimiento(userId);
-        renderHomeProgressTable();
-      };
-      window.homeResetZero = function(userId) {
-        PrexiaDB.reiniciarProgresoUsuario(userId);
-        renderHomeProgressTable();
+      async function homeAccion(tipo, args) {
+        try {
+          await PrexiaDB.accion(tipo, args);
+        } catch (err) {
+          liveLastAction.textContent = err.message;
+        }
+      }
+      window.homeAddHour = (userId, delta) => homeAccion('horas.ajustar', { userId, delta });
+      window.homeToggleMult = (userId, multId) => homeAccion('mult.alternar', { userId, multId });
+      window.homeAddPenalty = (userId) => homeAccion('anotacion.agregar', { userId });
+      window.homeRemovePenalty = (userId) => homeAccion('anotacion.quitar', { userId });
+      window.homeResetZero = (userId) => {
+        if (confirm('¿Reiniciar esta barra a 0 PP? Se borran sus horas, multiplicadores, anotaciones e historial.')) {
+          homeAccion('progreso.reiniciar', { userId });
+        }
       };
 
       filterBtns.forEach((btn) => {
@@ -2635,32 +2841,62 @@
             b.style.color = isAct ? 'var(--ink)' : '#fff';
             b.style.borderColor = isAct ? 'var(--mint-light)' : 'rgba(255,255,255,0.2)';
           });
-          renderHomeProgressTable();
+          renderHomeProgressTable(false);
         });
       });
 
       if (searchInput) {
-        searchInput.addEventListener('input', renderHomeProgressTable);
+        searchInput.addEventListener('input', () => renderHomeProgressTable(false));
       }
 
-      PrexiaDB.syncFromCanonicalJSON('data/prexia-users-db.json').then(renderHomeProgressTable);
-      renderHomeProgressTable();
+      PrexiaDB.onRealtimeUpdate((ev) => {
+        if (ev.tipo === 'estado' || ev.tipo === 'sesion') renderHomeProgressTable(Boolean(ev.externo));
+        else updateHomeCloudBanner();
+      });
+
+      renderHomeProgressTable(false);
+      PrexiaDB.iniciar();
     })();
 
     /* ── FORMULARIO DE CONTACTO ── */
     const contactForm = document.getElementById('prexia-contact-form');
     const contactFeedback = document.getElementById('cf-feedback');
     if (contactForm) {
-      contactForm.addEventListener('submit', (e) => {
+      contactForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
         const name = document.getElementById('cf-name').value.trim();
         const email = document.getElementById('cf-email').value.trim();
         const topic = document.getElementById('cf-topic').value;
         const msg = document.getElementById('cf-msg').value.trim();
         const subject = encodeURIComponent('[Portal Web PREXIA] ' + topic + ' - ' + name);
         const body = encodeURIComponent('Nombre / Entidad: ' + name + '\nCorreo: ' + email + '\nMotivo: ' + topic + '\n\nMensaje:\n' + msg);
-        contactFeedback.style.display = 'block';
-        window.location.href = 'mailto:prexiaforum_med@unal.edu.co?subject=' + subject + '&body=' + body;
+        const mailtoHref = 'mailto:prexiaforum_med@unal.edu.co?subject=' + subject + '&body=' + body;
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Enviando...';
+        }
+
+        try {
+          const saved = await PrexiaDB.enviarContacto({ name, email, topic, message: msg });
+          contactFeedback.style.display = 'block';
+          contactFeedback.textContent = `Recibimos tu solicitud. Radicado: ${saved.radicado.slice(0, 8)}.`;
+          contactForm.reset();
+        } catch (err) {
+          contactFeedback.style.display = 'block';
+          contactFeedback.textContent = `${err.message} `;
+          const enlace = document.createElement('a');
+          enlace.href = mailtoHref;
+          enlace.textContent = 'Enviar por correo a prexiaforum_med@unal.edu.co';
+          enlace.style.cssText = 'text-decoration:underline;color:var(--ink);';
+          contactFeedback.append(enlace);
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Enviar solicitud a PREXIA';
+          }
+        }
       });
     }
   </script>

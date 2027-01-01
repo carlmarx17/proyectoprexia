@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Plataforma POA · Login, Usuarios, Niveles y Auditoría Maestro · PREXIA UNAL</title>
-  <meta name="description" content="Plataforma interactiva del Sistema de Evaluación Prexia (Puntos Prexia y Multiplicadores). Inicio de sesión por niveles (1 a 4), panel de Usuario Maestro, evolución académica y persistencia en Git.">
+  <title>Plataforma POA · PREXIA UNAL</title>
+  <meta name="description" content="Plataforma del Sistema de Evaluación PREXIA: Puntos Prexia, multiplicadores y progreso de la cohorte en tiempo real.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="../assets/logos/isotipo-prexia.png">
   <link rel="stylesheet" href="../assets/styles.css">
-  <script src="../assets/prexia-db.js"></script>
+  <script src="../../assets/prexia-core.js"></script>
+  <script src="../../assets/prexia-db.js"></script>
   <style>
     :root {
       --bg: #f7f7f5;
@@ -40,7 +41,7 @@
       margin: 0;
     }
 
-    /* ── BARRA SUPERIOR DE SESIÓN Y ESTADO GIT ── */
+    /* ── BARRA SUPERIOR DE SESIÓN Y CONEXIÓN ── */
     .poa-status-strip {
       background: var(--navy);
       color: #f7f7f5;
@@ -66,7 +67,7 @@
       gap: 12px;
     }
 
-    .git-pill {
+    .live-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -79,14 +80,26 @@
       border: 1px solid rgba(132, 251, 170, 0.25);
     }
 
-    .git-dot {
+    .live-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: var(--mint-light);
+      animation: livePulseCloud 2s infinite;
     }
 
-    .git-dot.dirty {
+    @keyframes livePulseCloud {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+    }
+
+    .kpi-val,
+    .master-table td,
+    .perf-bar-inline-box {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-dot.dirty {
       background: #fbbf24;
     }
 
@@ -118,18 +131,6 @@
       opacity: 0.92;
     }
 
-    .quick-switcher-select {
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 2px;
-      background: var(--navy-card);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      cursor: pointer;
-    }
-
     /* ── LAYOUT GENERAL DE LA PLATAFORMA ── */
     .platform-wrap {
       padding: 36px 0 88px;
@@ -157,68 +158,6 @@
     }
 
     /* ── PANTALLA DE LOGIN Y DIRECTORIO DE ACCESO EN 1 CLIC ── */
-    .login-hero-box {
-      background: var(--navy);
-      color: #f7f7f5;
-      padding: 40px;
-      border-radius: var(--radius);
-      margin-bottom: 32px;
-      display: grid;
-      grid-template-columns: minmax(0, 52%) 1fr;
-      gap: 32px;
-      align-items: center;
-    }
-
-    .login-hero-box h1 {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 3.6vw, 3.1rem);
-      font-weight: 800;
-      line-height: 1.02;
-      letter-spacing: -0.03em;
-      margin: 8px 0 14px;
-      color: #fff;
-    }
-
-    .login-hero-box p {
-      font-size: 17px;
-      line-height: 1.58;
-      color: #c2bddb;
-      margin: 0;
-    }
-
-    .login-kpis {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-
-    .login-kpi-item {
-      background: var(--navy-surface);
-      padding: 16px 18px;
-      border-radius: var(--radius);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .login-kpi-item strong {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--mint-light);
-    }
-
-    .login-kpi-item span {
-      font-size: 13px;
-      color: #c2bddb;
-      font-family: var(--font-display);
-    }
-
-    .login-grid {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 28px;
-      align-items: start;
-    }
 
     .login-card {
       background: var(--card);
@@ -302,102 +241,6 @@
       display: none;
     }
 
-    /* ── TARJETAS DE ACCESO RÁPIDO POR NIVEL ── */
-    .demo-accounts-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .master-login-banner {
-      background: var(--navy);
-      color: #fff;
-      padding: 24px 26px;
-      border-radius: var(--radius);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 18px;
-      border-left: 5px solid var(--mint-light);
-    }
-
-    .master-login-banner h3 {
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 800;
-      margin: 4px 0 6px;
-      color: #fff;
-    }
-
-    .master-login-banner p {
-      font-size: 14px;
-      color: #c2bddb;
-      margin: 0;
-      max-width: 58ch;
-    }
-
-    .level-group-block {
-      background: var(--surface);
-      padding: 20px 22px;
-      border-radius: var(--radius);
-    }
-
-    .level-group-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .level-group-header h3 {
-      font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink);
-      margin: 0;
-    }
-
-    .level-group-header span {
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--mint-dark);
-    }
-
-    .demo-user-cards {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-
-    .demo-user-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 16px;
-      border-radius: var(--radius);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .demo-user-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--navy);
-    }
-
-    .demo-user-top {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
     .avatar-circle {
       width: 42px;
       height: 42px;
@@ -413,30 +256,6 @@
       flex-shrink: 0;
     }
 
-    .demo-user-meta strong {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .demo-user-meta span {
-      display: block;
-      font-family: var(--font-display);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .demo-user-stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-family: var(--font-display);
-      font-size: 11px;
-      font-weight: 700;
-    }
-
     .stat-pill {
       padding: 3px 8px;
       background: var(--surface);
@@ -447,21 +266,6 @@
     .stat-pill.mint {
       background: #dcfce7;
       color: #0f652e;
-    }
-
-    .demo-user-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 8px;
-      border-top: 1px solid var(--surface);
-      font-family: var(--font-display);
-      font-size: 12px;
-    }
-
-    .demo-user-actions code {
-      color: var(--muted);
-      font-size: 11px;
     }
 
     .btn-enter-user {
@@ -723,17 +527,20 @@
       box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.25);
     }
 
-    .perf-bar-inline-head {
+    .perf-bar-inline-head,
+    .perf-bar-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
       font-size: 11px;
       font-weight: 800;
       color: var(--ink);
     }
 
-    .perf-bar-inline-box.is-red-alert .perf-bar-inline-head {
+    .perf-bar-inline-box.is-red-alert .perf-bar-inline-head,
+    .perf-bar-inline-box.is-red-alert .perf-bar-header {
       color: #b91c1c;
     }
 
@@ -786,6 +593,8 @@
       font-family: var(--font-display);
       font-size: 11px;
       font-weight: 800;
+      background: #f1f5f9;
+      color: #475569;
     }
 
     .penalty-pill.ok {
@@ -799,7 +608,8 @@
       border: 1px solid #f59e0b;
     }
 
-    .penalty-pill.danger {
+    .penalty-pill.danger,
+    .penalty-pill.red {
       background: #dc2626;
       color: #ffffff;
       border: 1px solid #991b1b;
@@ -854,7 +664,7 @@
 
     .action-btn-group {
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
@@ -951,7 +761,7 @@
     /* ── PANEL 2 COLUMNAS DEL ESTUDIANTE ── */
     .student-2col {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
       gap: 24px;
       margin-bottom: 28px;
     }
@@ -1032,71 +842,163 @@
       display: block;
     }
 
-    /* ── MODAL DE PERSISTENCIA EN GIT ── */
-    .git-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(31, 26, 58, 0.68);
-      z-index: 950;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .git-modal-backdrop.open {
-      display: flex;
-    }
-
-    .git-modal-card {
+    /* ── DIÁLOGOS ── */
+    .dlg {
+      margin: auto;
       background: var(--card);
       color: var(--ink);
-      max-width: 780px;
-      width: 100%;
+      width: min(780px, calc(100vw - 32px));
       max-height: 90vh;
       overflow-y: auto;
+      border: none;
       border-radius: var(--radius);
-      padding: 32px;
+      padding: clamp(20px, 4vw, 32px);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
 
-    .git-method-box {
+    .dlg:modal { overscroll-behavior: contain; }
+
+    .dlg::backdrop {
+      background: rgba(31, 26, 58, 0.68);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dlg h1 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .dlg-box {
       background: var(--bg);
       border: 1px solid var(--border);
-      padding: 18px 20px;
+      padding: 16px 18px;
       border-radius: var(--radius);
       margin-bottom: 16px;
     }
 
-    .git-method-box h4 {
+    .dlg-box h2 {
       font-family: var(--font-display);
       font-size: 15px;
       font-weight: 800;
-      margin: 0 0 6px;
-      color: var(--ink);
+      margin: 0 0 8px;
     }
 
-    .code-snippet {
-      background: var(--navy);
-      color: var(--mint-light);
-      padding: 12px 14px;
-      border-radius: 2px;
-      font-family: monospace;
+    .dlg-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-height: 240px;
+      overflow-y: auto;
+      font-family: var(--font-display);
+      font-size: 13px;
+    }
+
+    .dlg-list li {
+      padding: 8px 0;
+      border-top: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+
+    .dlg-list li:first-child { border-top: none; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 14px;
+    }
+
+    .form-grid label,
+    .form-label {
+      display: block;
+      font-family: var(--font-display);
       font-size: 12px;
-      overflow-x: auto;
-      margin-top: 8px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .form-hint {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+    .pass-row { position: relative; }
+    .pass-row .field-input { padding-right: 84px; }
+    .pass-row button {
+      position: absolute;
+      inset-block: 4px;
+      inset-inline-end: 4px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mint-dark);
+      cursor: pointer;
+    }
+
+    .credencial {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+      align-items: baseline;
+      font-family: var(--font-display);
+      font-size: 14px;
+    }
+
+    .credencial code { font-size: 18px; font-weight: 700; user-select: all; overflow-wrap: anywhere; }
+
+    .aviso-conexion {
+      background: var(--amber-bg);
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .estado-pendiente { background: var(--amber-bg) !important; color: #92400e !important; }
+    .estado-rechazado { background: #fee2e2 !important; color: #991b1b !important; }
+
+    .access-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .access-grid .field-input { font-size: 16px; min-height: 48px; }
+    .access-info ul { margin: 12px 0 0; padding-left: 20px; line-height: 1.6; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 860px) {
+      .access-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 1024px) {
-      .login-hero-box,
-      .login-grid,
       .student-2col,
-      .kpi-grid-4,
       .ladder-steps-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
-      .demo-user-cards {
-        grid-template-columns: 1fr;
+      .kpi-grid-4 {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
       }
       .login-card {
         position: static;
@@ -1200,22 +1102,22 @@
 </head>
 <body>
 
-  <!-- ══ BARRA DE ESTADO DE SESIÓN Y PERSISTENCIA EN GIT ══ -->
+  <!-- ══ BARRA DE ESTADO Y SESIÓN ══ -->
   <div class="poa-status-strip">
     <div class="shell poa-status-inner">
       <div class="poa-status-left">
-        <span class="git-pill" id="git-status-pill">
-          <span class="git-dot" id="git-status-dot"></span>
-          <span id="git-status-text">DB Git: data/prexia-users-db.json · Sincronizado</span>
+        <span class="live-pill" role="status">
+          <span class="live-dot" id="live-dot"></span>
+          <span id="live-text">Conectando...</span>
         </span>
-        <span style="color:#c2bddb;" id="header-week-indicator">Corte activo: Semana 6 (Exigencia 105%)</span>
+        <span style="color:#c2bddb;" id="header-week-indicator"></span>
       </div>
 
-      <div class="poa-status-right">
-        <label for="quick-user-switcher" style="color:#c2bddb;font-weight:600;">Cambiar vista de usuario:</label>
-        <select id="quick-user-switcher" class="quick-switcher-select" aria-label="Cambiar rápidamente de usuario"></select>
-        <button type="button" class="poa-top-btn mint" id="btn-open-git-modal">Guardar en Git / Sincronizar</button>
-        <button type="button" class="poa-top-btn" id="btn-logout-top" style="display:none;">Cerrar sesión</button>
+      <div class="poa-status-right" id="session-box" hidden>
+        <span style="color:#c2bddb;font-weight:600;" id="session-name"></span>
+        <button type="button" class="poa-top-btn mint" id="btn-open-panel" hidden>Bitácora y respaldo</button>
+        <button type="button" class="poa-top-btn" id="btn-open-clave">Cambiar contraseña</button>
+        <button type="button" class="poa-top-btn" id="btn-logout-top">Cerrar sesión</button>
       </div>
     </div>
   </div>
@@ -1229,8 +1131,9 @@
       </a>
       <nav class="nav-links">
         <a href="../../index.html">Portada Principal</a>
-        <a href="plataforma-prexia.html" style="color:var(--ink);text-decoration:underline;text-underline-offset:4px;">Plataforma &amp; Login</a>
+        <a href="plataforma-prexia.html" style="color:var(--ink);text-decoration:underline;text-underline-offset:4px;">Plataforma</a>
         <a href="sistema-evaluacion-prexia.html">Manual Sistema PP</a>
+        <a href="manual-usuario.html" id="link-manual">Manual de usuario</a>
         <a href="unal-edu-co__prexiaforum__home__vi-eisi-2025.html">VI EISI 2025</a>
         <a href="../index.html">Archivo (40)</a>
       </nav>
@@ -1239,20 +1142,21 @@
   </header>
 
   <main class="shell platform-wrap">
+    <div class="aviso-conexion" id="aviso-conexion" role="status" hidden></div>
 
     <!-- ══ BARRA DE NAVEGACIÓN DE APARTADOS (DISPONIBLE PARA TODOS) ══ -->
     <div class="mode-tabs-bar" id="platform-mode-tabs">
       <div class="mode-tabs-group">
         <button type="button" class="mode-tab-btn active" id="tab-btn-progreso" onclick="window.cambiarPestanaPlataforma('progreso')">
-          📊 Progreso General de Todos (13 Participantes)
-          <span class="ro-pill">Solo Lectura · Público</span>
+          Progreso general
+          <span class="ro-pill">Público</span>
         </button>
         <button type="button" class="mode-tab-btn" id="tab-btn-portal" onclick="window.cambiarPestanaPlataforma('portal')">
-          🔐 <span id="tab-portal-label">Iniciar Sesión / Portal Interactivo</span>
+          <span id="tab-portal-label">Iniciar sesión</span>
         </button>
       </div>
       <div style="font-family:var(--font-display);font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;">
-        <span>📋 Cohorte oficial: <strong>Participantes Línea de Consultoría 2026-2</strong></span>
+        <span>Cohorte: <strong>Participantes Línea de Consultoría 2026-2</strong></span>
       </div>
     </div>
 
@@ -1264,7 +1168,7 @@
         <div class="dash-user-welcome">
           <img src="../assets/logos/isotipo-prexia.png" alt="Isotipo Prexia" style="width:52px;height:52px;object-fit:contain;background:var(--navy-surface);padding:6px;border-radius:8px;">
           <div>
-            <span class="ro-lock-badge">🔒 MODO SOLO LECTURA · DISPONIBLE PARA TODOS SIN MODIFICAR NADA</span>
+            <span class="ro-lock-badge">SOLO LECTURA · EN TIEMPO REAL</span>
             <h1 style="margin-top:6px;">Progreso General · Participantes Línea de Consultoría 2026-2</h1>
             <p style="margin:0;font-size:14px;color:#c2bddb;font-family:var(--font-display);">
               Consulta abierta de caracterización, niveles (1 a 4), horas semanales pactadas, herramientas/habilidades y liquidación de Puntos Prexia (PP) de toda la cohorte.
@@ -1276,7 +1180,7 @@
           <div>
             <span>Corte Semestral Vigente</span>
             <strong id="pub-week-title">Semana 6 · Exigencia 105%</strong>
-            <span style="display:block;margin-top:2px;font-size:11px;color:#84fbaa;">Vista protegida (sin edición)</span>
+            
           </div>
         </div>
       </div>
@@ -1316,7 +1220,7 @@
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex:1;justify-content:flex-end;">
-          <input type="search" id="public-search-input" class="field-input" style="max-width:340px;background:#fff;" placeholder="Buscar por nombre, correo, carrera o habilidad...">
+          <input type="search" id="public-search-input" class="field-input" style="max-width:340px;background:#fff;" placeholder="Buscar por nombre, carrera o habilidad..." aria-label="Buscar participante">
         </div>
       </div>
 
@@ -1326,12 +1230,13 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Participante / Correo</th>
+              <th>Participante</th>
               <th>Barra de Rendimiento (Progreso Puntos Prexia)</th>
               <th>Programa y % Avance</th>
-              <th>Horas Semanales / Meta PP</th>
+              <th>Puntos / Hora y Meta PP</th>
+              <th>Multiplicadores (N1–N4)</th>
+              <th>Incumplimientos (Rojo = 3)</th>
               <th>Herramientas y Habilidades</th>
-              <th>Multiplicadores (N1–N4) e Incumplimientos</th>
             </tr>
           </thead>
           <tbody id="public-users-tbody"></tbody>
@@ -1339,85 +1244,68 @@
       </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════════════
-         VISTA 1: PANTALLA DE INICIO DE SESIÓN Y DIRECTORIO MULTINIVEL (1 A 4)
-         ════════════════════════════════════════════════════════════════════════ -->
-    <section id="login-view">
-      <div class="login-hero-box">
-        <div>
-          <span class="dash-role-tag">SISTEMA INTERACTIVO POA 2026-2 · PERSISTENCIA GIT</span>
-          <h1>Plataforma de Usuarios, Niveles y Auditoría Maestro.</h1>
-          <p>
-            Ingresa con cualquiera de los integrantes de los <strong>4 niveles formativos</strong> (Operativo, Gestor, Consultor Junior y Líder) o accede con el <strong>Usuario Maestro</strong> para auditar el progreso de toda la línea, acreditar multiplicadores, promover estudiantes de nivel y guardar el estado en el repositorio Git.
-          </p>
+    <!-- ══ VISTA 1: INICIO DE SESIÓN ══ -->
+    <section id="login-view" hidden>
+      <div class="access-grid">
+        <div class="login-card">
+          <h1 style="font-family:var(--font-display);font-size:24px;font-weight:800;margin:0 0 6px;" id="login-title">Iniciar sesión</h1>
+          <p class="sub">Con tu usuario o correo UNAL.</p>
+          <form id="login-form" method="post" action="/api/entrar" aria-labelledby="login-title">
+            <div class="field-group">
+              <label for="login-user">Usuario o correo</label>
+              <input type="text" id="login-user" name="username" class="field-input" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+            </div>
+            <div class="field-group">
+              <label for="login-pass">Contraseña</label>
+              <div class="pass-row">
+                <input type="password" id="login-pass" name="password" class="field-input" autocomplete="current-password" enterkeyhint="done" aria-describedby="login-error-box" required>
+                <button type="button" data-ver="login-pass" aria-pressed="false" aria-label="Mostrar contraseña">Mostrar</button>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-full">Iniciar sesión</button>
+            <div class="login-error" id="login-error-box" role="alert"></div>
+          </form>
+          <p class="form-hint">¿Olvidaste tu contraseña? Pide una clave temporal a la coordinación de la línea.</p>
+          <p class="form-hint">¿Primera vez aquí? Lee el <a href="manual-usuario.html">manual de usuario</a>.</p>
         </div>
-        <div class="login-kpis">
-          <div class="login-kpi-item">
-            <strong id="login-kpi-users">9 Perfiles</strong>
-            <span>1 Maestro + 8 Consultores (Niveles 1 a 4)</span>
-          </div>
-          <div class="login-kpi-item">
-            <strong>100% → 115%</strong>
-            <span>Curva semanal +1% (Semanas 1 a 16)</span>
-          </div>
-          <div class="login-kpi-item">
-            <strong>+2% a +10%</strong>
-            <span>12 Multiplicadores oficiales por nivel</span>
-          </div>
-          <div class="login-kpi-item">
-            <strong>Git JSON</strong>
-            <span>Sincronizado en data/prexia-users-db.json</span>
-          </div>
+        <div class="access-info">
+          <h2 style="font-family:var(--font-display);font-size:20px;font-weight:800;margin:0;">Qué encuentras al entrar</h2>
+          <ul>
+            <li><strong>Integrantes:</strong> tu expediente, tu avance frente a la meta semanal y el envío de entregables para revisión.</li>
+            <li><strong>Coordinación:</strong> horas, multiplicadores, anotaciones, ascensos, cuentas y revisión de entregables de toda la línea.</li>
+          </ul>
+          <p class="form-hint" style="font-size:14px;">El progreso general de la cohorte se puede consultar sin cuenta.</p>
         </div>
       </div>
+    </section>
 
-      <div class="login-grid">
-        <!-- FORMULARIO DE LOGIN -->
-        <aside class="login-card">
-          <h2>Iniciar sesión en PREXIA</h2>
-          <p class="sub">Ingresa usuario o correo institucional UNAL. Para todos los perfiles de demostración la clave es <strong>123</strong>.</p>
-
-          <form id="login-form">
+    <!-- ══ CAMBIO DE CONTRASEÑA ══ -->
+    <section id="clave-view" hidden>
+      <div class="access-grid">
+        <div class="login-card">
+          <h1 style="font-family:var(--font-display);font-size:24px;font-weight:800;margin:0 0 6px;" id="clave-title">Cambiar contraseña</h1>
+          <p class="sub" id="clave-sub"></p>
+          <form id="clave-form" method="post" action="/api/clave" aria-labelledby="clave-title">
+            <input type="text" id="clave-user" name="username" autocomplete="username" hidden>
             <div class="field-group">
-              <label for="login-user">Usuario o Correo UNAL</label>
-              <input type="text" id="login-user" class="field-input" placeholder="Ej: maestro, jvargassan, dlozanoy, juloperag, bmartinezag..." value="maestro" required>
+              <label for="clave-actual">Contraseña actual</label>
+              <div class="pass-row">
+                <input type="password" id="clave-actual" name="current-password" class="field-input" autocomplete="current-password" enterkeyhint="next" required>
+                <button type="button" data-ver="clave-actual" aria-pressed="false" aria-label="Mostrar contraseña actual">Mostrar</button>
+              </div>
             </div>
             <div class="field-group">
-              <label for="login-pass">Contraseña de acceso</label>
-              <input type="password" id="login-pass" class="field-input" value="123" required>
+              <label for="clave-nueva">Contraseña nueva</label>
+              <div class="pass-row">
+                <input type="password" id="clave-nueva" name="new-password" class="field-input" autocomplete="new-password" minlength="10" maxlength="200" enterkeyhint="done" aria-describedby="clave-hint clave-error" required>
+                <button type="button" data-ver="clave-nueva" aria-pressed="false" aria-label="Mostrar contraseña nueva">Mostrar</button>
+              </div>
+              <p class="form-hint" id="clave-hint">Mínimo 10 caracteres, sin incluir tu usuario.</p>
             </div>
-            <button type="submit" class="btn-primary-full">Entrar a la Plataforma →</button>
-            <div class="login-error" id="login-error-box"></div>
+            <button type="submit" class="btn-primary-full">Guardar contraseña</button>
+            <button type="button" class="btn-sm-action" id="btn-clave-cancelar" style="margin-top:10px;">Cancelar</button>
+            <div class="login-error" id="clave-error" role="alert"></div>
           </form>
-
-          <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--surface);font-family:var(--font-display);font-size:12px;color:var(--muted);line-height:1.55;">
-            <strong style="color:var(--ink);display:block;margin-bottom:4px;">Credenciales rápidas (Clave: 123):</strong>
-            • <strong>Maestro:</strong> <code>maestro</code><br>
-            • <strong>Nivel 4 (Líder · 96%):</strong> <code>juloperag</code> (Julian David Lopera)<br>
-            • <strong>Nivel 3 (Consultor Jr. · 70%–80%):</strong> <code>jvargassan</code>, <code>bmartinezag</code>, <code>lyepez</code>, <code>evreydi</code>, <code>dana</code><br>
-            • <strong>Nivel 2 (Gestor · 38%–51%):</strong> <code>dlozanoy</code> (Dahiana), <code>omar</code><br>
-            • <strong>Nivel 1 (Operativo · 0%–27%):</strong> <code>jvalencia</code>, <code>timi</code>, <code>dani</code>, <code>sofia</code>, <code>zuly</code>
-          </div>
-        </aside>
-
-        <!-- TARJETAS DE ACCESO EN 1 CLIC POR NIVEL -->
-        <div class="demo-accounts-panel">
-          <!-- TARJETA DESTACADA: USUARIO MAESTRO -->
-          <div class="master-login-banner">
-            <div>
-              <span class="dash-role-tag">ACCESO DIRECCIÓN Y AUDITORÍA GLOBAL</span>
-              <h3>Prof. José Ignacio Maya · Usuario Maestro</h3>
-              <p>
-                Visualiza el progreso consolidado de todos los integrantes, avanza la semana activa del semestre (1 a 16), acredita multiplicadores, promueve estudiantes de nivel y guarda cambios en Git.
-              </p>
-            </div>
-            <button type="button" class="poa-top-btn mint" style="padding:12px 20px;font-size:13px;" onclick="window.entrarConUsuario('maestro')">
-              Entrar como Usuario Maestro →
-            </button>
-          </div>
-
-          <!-- CONTENEDOR DINÁMICO DE NIVELES 1 A 4 -->
-          <div id="login-levels-directory"></div>
         </div>
       </div>
     </section>
@@ -1425,13 +1313,13 @@
     <!-- ════════════════════════════════════════════════════════════════════════
          VISTA 2: PANEL DEL USUARIO MAESTRO (AUDITORÍA Y CRECIMIENTO DE TODOS)
          ════════════════════════════════════════════════════════════════════════ -->
-    <section id="master-view" style="display:none;">
+    <section id="master-view" hidden>
       <div class="dash-topbar">
         <div class="dash-user-welcome">
-          <div class="dash-avatar-lg">JM</div>
+          <div class="dash-avatar-lg" id="master-avatar"></div>
           <div>
             <span class="dash-role-tag">PANEL MAESTRO DE AUDITORÍA Y CRECIMIENTO · POA 2026-2</span>
-            <h1>Prof. José Ignacio Maya · Vista General de la Cohorte</h1>
+            <h1 id="master-name"></h1>
             <p style="margin:0;font-size:14px;color:#c2bddb;font-family:var(--font-display);">
               Control centralizado de niveles (1 a 4), curva semanal del +1%, acreditación de multiplicadores y ascenso de integrantes.
             </p>
@@ -1444,7 +1332,7 @@
             <strong id="master-week-title">Semana 6 · Meta 105%</strong>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <input type="range" id="master-week-slider" min="1" max="16" value="6" style="width:120px;accent-color:#84fbaa;cursor:pointer;">
+            <input type="range" id="master-week-slider" min="1" max="16" value="6" aria-label="Semana activa" style="width:120px;accent-color:#84fbaa;cursor:pointer;">
             <button type="button" class="poa-top-btn mint" id="btn-advance-week">+1 Semana</button>
           </div>
         </div>
@@ -1485,54 +1373,19 @@
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn-enter-user" style="background:var(--mint-dark);padding:9px 14px;" id="btn-toggle-new-user-form">
+          <button type="button" class="btn-enter-user" style="background:var(--mint-dark);padding:9px 14px;" id="btn-nuevo-usuario">
             + Registrar Nuevo Integrante
           </button>
           <button type="button" class="btn-enter-user" style="background:#475569;padding:9px 14px;" onclick="window.maestroReiniciarTodoCero()">
             ↺ Reiniciar Todas las Barras a 0 PP
           </button>
-          <button type="button" class="btn-enter-user" style="padding:9px 14px;" onclick="window.abrirModalGit()">
-            Guardar Progreso en Git →
-          </button>
         </div>
       </div>
 
-      <!-- FORMULARIO DESPLEGABLE PARA CREAR NUEVO INTEGRANTE -->
-      <div id="new-user-drawer" class="panel-box" style="display:none;margin-bottom:24px;background:#fdfdfc;border:2px solid var(--navy);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3>Registrar nuevo integrante en el Sistema POA</h3>
-          <button type="button" class="btn-sm-action" onclick="document.getElementById('new-user-drawer').style.display='none'">Cerrar ✕</button>
-        </div>
-        <form id="form-create-user" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;align-items:end;">
-          <div>
-            <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Nombre completo</label>
-            <input type="text" id="nu-nombre" class="field-input" placeholder="Ej: Mariana Duque Restrepo" required>
-          </div>
-          <div>
-            <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Usuario de login</label>
-            <input type="text" id="nu-user" class="field-input" placeholder="Ej: mariana" required>
-          </div>
-          <div>
-            <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Programa académico</label>
-            <select id="nu-carrera" class="field-input">
-              <option value="Ingeniería Industrial">Ingeniería Industrial</option>
-              <option value="Ingeniería Administrativa">Ingeniería Administrativa</option>
-              <option value="Ingeniería de Sistemas e Informática">Ingeniería de Sistemas e Informática</option>
-              <option value="Ingeniería Financiera / Gestión">Ingeniería Financiera / Gestión</option>
-            </select>
-          </div>
-          <div>
-            <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Créditos aprobados (de 172)</label>
-            <input type="number" id="nu-creditos" class="field-input" min="5" max="172" value="38" required>
-          </div>
-          <div>
-            <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Pacto HSA (Horas/Semana)</label>
-            <input type="number" id="nu-hsa" class="field-input" min="1" max="12" value="5" required>
-          </div>
-          <div>
-            <button type="submit" class="btn-primary-full">Crear e Incorporar al Nivel →</button>
-          </div>
-        </form>
+      <!-- ENTREGABLES POR REVISAR -->
+      <div class="panel-box" id="pendientes-box" style="margin-bottom:24px;" hidden>
+        <h3>Entregables por revisar <span class="stat-pill" id="pendientes-total"></span></h3>
+        <div id="pendientes-list" style="margin-top:12px;"></div>
       </div>
 
       <!-- MATRIZ MAESTRA INTERACTIVA DE TODOS LOS ESTUDIANTES -->
@@ -1556,7 +1409,7 @@
     <!-- ════════════════════════════════════════════════════════════════════════
          VISTA 3: PORTAL INDIVIDUAL DEL CONSULTOR / ESTUDIANTE Y SU CRECIMIENTO
          ════════════════════════════════════════════════════════════════════════ -->
-    <section id="student-view" style="display:none;">
+    <section id="student-view" hidden>
       <div id="master-inspect-banner" style="display:none;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:12px 18px;border-radius:3px;margin-bottom:16px;font-family:var(--font-display);font-size:13px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
         <span><strong>Modo Auditoría Maestro:</strong> Estás visualizando y gestionando el expediente individual de este integrante.</span>
         <button type="button" class="btn-enter-user" onclick="window.volverAPanelMaestro()">← Volver a la Matriz Maestra de Todos</button>
@@ -1581,7 +1434,7 @@
             <span id="st-week-label">Liquidación Semana 1 (Meta 100%)</span>
             <strong id="st-final-pp-big">0 PP · 0% Cumplimiento</strong>
           </div>
-          <button type="button" class="poa-top-btn mint" id="btn-st-promote-quick">
+          <button type="button" class="poa-top-btn mint" id="btn-st-promote-quick" data-maestro>
             ⬆ Avanzar Semestre (+18 créd.)
           </button>
         </div>
@@ -1620,7 +1473,7 @@
               Progreso de Carrera y Ascenso de Nivel
             </h3>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;" data-maestro>
             <button type="button" class="btn-sm-action promote" id="btn-st-add-credits">
               + Aprobar Semestre (+18 créditos)
             </button>
@@ -1637,56 +1490,56 @@
       <div class="student-2col">
         <!-- COLUMNA IZQUIERDA: PUNTOS/HORA + MULTIPLICADORES DE CUALQUIER NIVEL + ENTREGABLES -->
         <div class="panel-box">
-          <h3>1. Sumar Puntos / Hora (Avance de Barra desde 0)</h3>
+          <h3>1. Puntos por hora</h3>
           <p style="font-size:14px;color:var(--muted);margin-bottom:12px;">
-            La barra de rendimiento arranca en <strong>0 PP</strong>. Cada hora acreditada suma <strong>+100 PP</strong> a tu barra de progreso.
+            La barra de rendimiento arranca en <strong>0 PP</strong>. Cada hora acreditada suma <strong>+100 PP</strong>.
           </p>
           <div id="st-hours-controls-box" style="background:var(--bg);border:1px solid var(--border);padding:14px;border-radius:3px;margin-bottom:22px;"></div>
 
-          <h3>2. Añadir Puntos Multiplicadores (Sin Importar el Nivel · N1 a N4)</h3>
+          <h3>2. Multiplicadores (N1 a N4)</h3>
           <p style="font-size:14px;color:var(--muted);margin-bottom:12px;" id="st-mult-desc">
-            Puedes recibir puntos multiplicadores de <strong>cualquier nivel (Nivel 1, 2, 3 o 4)</strong> si asumiste una tarea correspondiente a ese nivel.
+            Se pueden acreditar multiplicadores de <strong>cualquier nivel</strong> cuando se asume una tarea de ese nivel.
           </p>
           <div class="filter-pills" id="st-mult-level-tabs" style="margin-bottom:14px;">
-            <button type="button" class="filter-pill active" data-mlvl="all">Todos (N1–N4)</button>
-            <button type="button" class="filter-pill" data-mlvl="1">Nivel 1 · Operativo</button>
-            <button type="button" class="filter-pill" data-mlvl="2">Nivel 2 · Gestor</button>
-            <button type="button" class="filter-pill" data-mlvl="3">Nivel 3 · Consultor Jr.</button>
-            <button type="button" class="filter-pill" data-mlvl="4">Nivel 4 · Líder</button>
+            <button type="button" class="filter-pill active" data-mult-lvl="all">Todos (N1–N4)</button>
+            <button type="button" class="filter-pill" data-mult-lvl="1">Nivel 1 · Operativo</button>
+            <button type="button" class="filter-pill" data-mult-lvl="2">Nivel 2 · Gestor</button>
+            <button type="button" class="filter-pill" data-mult-lvl="3">Nivel 3 · Consultor Jr.</button>
+            <button type="button" class="filter-pill" data-mult-lvl="4">Nivel 4 · Líder</button>
           </div>
 
           <div id="st-multipliers-list"></div>
 
           <hr style="border:none;border-top:1px solid var(--surface);margin:24px 0;">
 
-          <h3>3. Registrar Nuevo Entregable o Hito de Crecimiento</h3>
+          <h3>3. Registrar entregable</h3>
           <p style="font-size:14px;color:var(--muted);margin-bottom:14px;">
-            Registra un avance verificable en la línea para sumar horas/puntos y vincular cualquier multiplicador (Nivel 1 a 4).
+            <span id="deliv-desc"></span>
           </p>
           <form id="form-student-deliverable" style="display:flex;flex-direction:column;gap:12px;">
             <div>
-              <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Título del entregable o tarea asumida</label>
-              <input type="text" id="deliv-title" class="field-input" placeholder="Ej: Informe técnico de diagnóstico (Tarea Nivel 3) / Cápsula publicada" required>
+              <label class="form-label" for="deliv-title">Título del entregable o tarea asumida</label>
+              <input type="text" id="deliv-title" class="field-input" maxlength="200" placeholder="Ej: Informe técnico de diagnóstico (Tarea Nivel 3) / Cápsula publicada" required>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:12px;">
               <div>
-                <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Horas invertidas (+100 PP/h)</label>
+                <label class="form-label" for="deliv-hours">Horas invertidas (+100 PP/h)</label>
                 <input type="number" id="deliv-hours" class="field-input" min="0" max="12" step="0.5" value="1">
               </div>
               <div>
-                <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Multiplicador (Niveles 1 a 4)</label>
+                <label class="form-label" for="deliv-mult">Multiplicador (Niveles 1 a 4)</label>
                 <select id="deliv-mult" class="field-input"></select>
               </div>
               <div>
-                <label style="display:block;font-family:var(--font-display);font-size:12px;font-weight:700;margin-bottom:4px;">Insignia extra (opcional)</label>
-                <input type="text" id="deliv-badge" class="field-input" placeholder="Ej: Hito Destacado POA">
+                <label class="form-label" for="deliv-badge">Insignia extra (opcional)</label>
+                <input type="text" id="deliv-badge" class="field-input" maxlength="80" placeholder="Ej: Hito Destacado POA">
               </div>
             </div>
-            <button type="submit" class="btn-primary-full">Registrar Entregable y Avanzar Barra →</button>
+            <button type="submit" class="btn-primary-full" id="btn-deliv"></button>
           </form>
 
           <div style="margin-top:22px;">
-            <h4 style="font-family:var(--font-display);font-size:14px;font-weight:800;margin-bottom:10px;">Entregables Acreditados en el Semestre</h4>
+            <h4 style="font-family:var(--font-display);font-size:14px;font-weight:800;margin-bottom:10px;">Entregables del semestre</h4>
             <div id="st-deliverables-list"></div>
           </div>
         </div>
@@ -1716,7 +1569,7 @@
 
           <div class="panel-box">
             <h3>Historial de Auditorías Quincenales (PP)</h3>
-            <div class="table-wrap" style="margin-top:10px;">
+            <div class="master-table-wrap" style="margin-top:10px;">
               <table class="master-table" style="font-size:12px;">
                 <thead>
                   <tr>
@@ -1743,112 +1596,113 @@
 
   </main>
 
-  <!-- ════════════════════════════════════════════════════════════════════════
-       MODAL: CENTRO DE GUARDADO Y PERSISTENCIA EN GIT / GITHUB
-       ════════════════════════════════════════════════════════════════════════ -->
-  <div class="git-modal-backdrop" id="git-modal">
-    <div class="git-modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <div>
-          <span class="dash-role-tag" style="background:#dcfce7;color:#0f652e;">PERSISTENCIA DEL SISTEMA EN GIT</span>
-          <h2 style="font-family:var(--font-display);font-size:22px;font-weight:800;margin:6px 0 0;">
-            Guardar Progreso y Niveles en el Repositorio Git
-          </h2>
-        </div>
-        <button type="button" class="btn-sm-action" onclick="window.cerrarModalGit()">Cerrar ✕</button>
-      </div>
-
-      <p style="font-size:15px;color:var(--muted);margin-bottom:20px;">
-        Todos los avances de semana, ascensos de nivel, nuevos usuarios y multiplicadores se guardan instantáneamente en tu navegador y se sincronizan con el archivo versionado <code>data/prexia-users-db.json</code> del repositorio Git.
-      </p>
-
-      <!-- OPCIÓN 1: SERVIDOR GIT LOCAL AUTOMÁTICO -->
-      <div class="git-method-box">
-        <h4>1. Guardado y Commit Directo en Git Local (Recomendado en tu computador)</h4>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
-          Si ejecutaste <code>python3 scripts/servidor_prexia_git.py</code>, este botón escribe directamente en <code>data/prexia-users-db.json</code> y ejecuta <code>git add</code> + <code>git commit</code> (y opcionalmente <code>git push</code>).
-        </p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <input type="text" id="git-commit-msg" class="field-input" style="flex:1;min-width:240px;" value="chore(poa): actualizar progreso, niveles y multiplicadores PREXIA">
-          <label style="font-family:var(--font-display);font-size:12px;display:flex;align-items:center;gap:6px;">
-            <input type="checkbox" id="git-do-push" checked> Hacer git push a origin
-          </label>
-          <button type="button" class="btn-enter-user" style="background:var(--mint-dark);padding:10px 16px;" id="btn-save-local-git">
-            Guardar y Hacer Commit en Git Local →
-          </button>
-        </div>
-        <div id="local-git-feedback" style="margin-top:10px;font-family:var(--font-display);font-size:12px;display:none;"></div>
-      </div>
-
-      <!-- OPCIÓN 2: GITHUB API DIRECTO DESDE LA NUBE -->
-      <div class="git-method-box">
-        <h4>2. Commit Directo a GitHub desde el Navegador (GitHub Pages / API REST)</h4>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
-          Si estás usando la plataforma publicada en GitHub Pages (<code>carlmarx17/proyectoprexia</code>), ingresa un Personal Access Token (PAT) de GitHub para hacer commit directo de <code>data/prexia-users-db.json</code> a la rama <code>main</code>.
-        </p>
-        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
-          <div>
-            <label style="display:block;font-family:var(--font-display);font-size:11px;font-weight:700;margin-bottom:4px;">Repositorio (owner/repo)</label>
-            <input type="text" id="gh-repo" class="field-input" value="carlmarx17/proyectoprexia">
-          </div>
-          <div>
-            <label style="display:block;font-family:var(--font-display);font-size:11px;font-weight:700;margin-bottom:4px;">GitHub Token (PAT con permiso repo)</label>
-            <input type="password" id="gh-token" class="field-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
-          </div>
-          <button type="button" class="btn-enter-user" style="padding:11px 16px;" id="btn-save-github-api">
-            Subir Commit a GitHub →
-          </button>
-        </div>
-        <div id="gh-api-feedback" style="margin-top:10px;font-family:var(--font-display);font-size:12px;display:none;"></div>
-      </div>
-
-      <!-- OPCIÓN 3: EXPORTAR / IMPORTAR ARCHIVO JSON VERSIONADO -->
-      <div class="git-method-box" style="margin-bottom:0;">
-        <h4>3. Descargar / Importar <code>prexia-users-db.json</code> o Restaurar Base</h4>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">
-          Descarga el archivo JSON actualizado para reemplazar <code>data/prexia-users-db.json</code> o carga una copia previa.
-        </p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn-sm-action promote" onclick="PrexiaDB.descargarJSONParaGit()">
-            ⬇ Descargar data/prexia-users-db.json
-          </button>
-          <label class="btn-sm-action" style="cursor:pointer;">
-            ⬆ Importar archivo JSON
-            <input type="file" id="import-json-input" accept=".json" style="display:none;">
-          </label>
-          <button type="button" class="btn-sm-action" id="btn-reset-db">
-            ↺ Restaurar estado inicial de fábrica
-          </button>
-        </div>
-        <div class="code-snippet">
-          git add data/prexia-users-db.json &amp;&amp; git commit -m "chore(poa): actualizar progreso usuarios PREXIA" &amp;&amp; git push
-        </div>
-      </div>
+  <!-- ══ DIÁLOGO: BITÁCORA, CONTACTOS Y RESPALDO (MAESTRO) ══ -->
+  <dialog class="dlg" id="dlg-panel" aria-labelledby="dlg-panel-title">
+    <div class="dlg-head">
+      <h1 id="dlg-panel-title">Bitácora y respaldo</h1>
+      <form method="dialog"><button class="btn-sm-action" autofocus>Cerrar</button></form>
     </div>
-  </div>
-
-  <!-- ════════════════════════════════════════════════════════════════════════
-       MODAL DE CONSULTA PÚBLICA (SOLO LECTURA · SIN MODIFICAR NADA)
-       ════════════════════════════════════════════════════════════════════════ -->
-  <div class="git-modal-backdrop" id="readonly-user-modal">
-    <div class="git-modal-card" style="max-width:740px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px;flex-wrap:wrap;">
-        <div>
-          <span class="dash-role-tag" style="background:#dcfce7;color:#0f652e;">🔒 EXPEDIENTE DE SOLO LECTURA · DISPONIBLE PARA TODOS</span>
-          <h2 style="font-family:var(--font-display);font-size:22px;font-weight:800;margin:6px 0 0;" id="ro-modal-name">
-            Participante PREXIA
-          </h2>
-          <p style="font-family:var(--font-display);font-size:13px;color:var(--muted);margin:2px 0 0;" id="ro-modal-sub"></p>
-        </div>
-        <button type="button" class="btn-sm-action" onclick="window.cerrarModalSoloLectura()">Cerrar ✕</button>
-      </div>
-
-      <div id="ro-modal-body"></div>
+    <div class="dlg-box">
+      <h2>Últimos cambios</h2>
+      <ul class="dlg-list" id="panel-bitacora"></ul>
     </div>
-  </div>
+    <div class="dlg-box">
+      <h2>Solicitudes de contacto</h2>
+      <ul class="dlg-list" id="panel-contactos"></ul>
+    </div>
+    <div class="dlg-box" style="margin-bottom:0;">
+      <h2>Respaldo</h2>
+      <p style="font-size:14px;color:var(--muted);margin:0 0 10px;">Los cambios se guardan solos en el servidor. Esta copia es para tu archivo; no incluye contraseñas.</p>
+      <a class="btn-sm-action promote" href="/api/respaldo" download style="display:inline-block;text-decoration:none;">Descargar copia (JSON)</a>
+    </div>
+  </dialog>
+
+  <!-- ══ DIÁLOGO: CREAR O EDITAR INTEGRANTE (MAESTRO) ══ -->
+  <dialog class="dlg" id="dlg-usuario" aria-labelledby="dlg-usuario-title">
+    <div class="dlg-head">
+      <h1 id="dlg-usuario-title"></h1>
+      <form method="dialog"><button class="btn-sm-action">Cerrar</button></form>
+    </div>
+    <form id="form-usuario" aria-labelledby="dlg-usuario-title">
+      <div class="form-grid">
+        <div>
+          <label for="us-nombre">Nombre completo</label>
+          <input type="text" id="us-nombre" name="nombre" class="field-input" maxlength="120" autocomplete="off" required>
+        </div>
+        <div>
+          <label for="us-username">Usuario para ingresar</label>
+          <input type="text" id="us-username" name="username" class="field-input" maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,39}" title="De 3 a 40 letras sin tilde, números, puntos o guiones" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        </div>
+        <div>
+          <label for="us-email">Correo</label>
+          <input type="email" id="us-email" name="email" class="field-input" maxlength="160" autocomplete="off" required>
+        </div>
+        <div>
+          <label for="us-carrera">Programa académico</label>
+          <input type="text" id="us-carrera" name="carrera" class="field-input" maxlength="120" list="carreras" autocomplete="off">
+          <datalist id="carreras">
+            <option value="Ingeniería Industrial"></option>
+            <option value="Ingeniería Administrativa"></option>
+            <option value="Ingeniería de Sistemas e Informática"></option>
+            <option value="Ingeniería Física"></option>
+          </datalist>
+        </div>
+        <div data-crear>
+          <label for="us-creditos">Créditos aprobados (de 172)</label>
+          <input type="number" id="us-creditos" name="creditosAprobados" class="field-input" min="0" max="172" value="38" required>
+        </div>
+        <div data-crear>
+          <label for="us-hsa">Pacto de horas por semana</label>
+          <input type="number" id="us-hsa" name="hsa" class="field-input" min="1" max="12" value="5" required>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label for="us-habilidades">Herramientas y habilidades</label>
+          <input type="text" id="us-habilidades" name="habilidades" class="field-input" maxlength="400" autocomplete="off">
+        </div>
+      </div>
+      <div class="login-error" id="us-error" role="alert"></div>
+      <button type="submit" class="btn-primary-full" style="margin-top:18px;" id="us-guardar"></button>
+    </form>
+  </dialog>
+
+  <!-- ══ DIÁLOGO: CLAVE TEMPORAL (SE MUESTRA UNA SOLA VEZ) ══ -->
+  <dialog class="dlg" id="dlg-clave" aria-labelledby="dlg-clave-title" style="width:min(520px,calc(100vw - 32px));">
+    <h1 id="dlg-clave-title">Clave temporal</h1>
+    <p style="font-size:15px;color:var(--muted);margin:8px 0 16px;">Entrégala de forma privada a <strong id="cred-nombre"></strong>. Solo se muestra ahora, y el sistema pedirá cambiarla al entrar.</p>
+    <div class="dlg-box credencial">
+      <span>Usuario</span><code id="cred-usuario"></code>
+      <span>Clave</span><code id="cred-clave"></code>
+    </div>
+    <form method="dialog" style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button type="button" class="btn-enter-user" id="btn-copiar-cred" autofocus>Copiar</button>
+      <button class="btn-sm-action">Ya la guardé</button>
+    </form>
+  </dialog>
+
+  <!-- ══ DIÁLOGO: CONFIRMAR ══ -->
+  <dialog class="dlg" id="dlg-confirmar" aria-labelledby="confirmar-title" style="width:min(480px,calc(100vw - 32px));">
+    <h1 id="confirmar-title"></h1>
+    <p id="confirmar-texto" style="font-size:15px;color:var(--muted);margin:10px 0 18px;"></p>
+    <form method="dialog" style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn-sm-action" value="" autofocus>Cancelar</button>
+      <button class="btn-enter-user" value="si" id="confirmar-si"></button>
+    </form>
+  </dialog>
+
+  <!-- ══ DIÁLOGO: FICHA PÚBLICA (SOLO LECTURA) ══ -->
+  <dialog class="dlg" id="dlg-ficha" aria-labelledby="ro-modal-name">
+    <div class="dlg-head">
+      <div>
+        <h1 id="ro-modal-name"></h1>
+        <p class="form-hint" id="ro-modal-sub"></p>
+      </div>
+      <form method="dialog"><button class="btn-sm-action" autofocus>Cerrar</button></form>
+    </div>
+    <div id="ro-modal-body"></div>
+  </dialog>
 
   <!-- NOTIFICACIÓN FLOTANTE -->
-  <div class="toast-banner" id="toast-banner"></div>
+  <div class="toast-banner" id="toast-banner" role="status"></div>
 
   <footer class="site-footer">
     <div class="shell footer-inner">
@@ -1863,7 +1717,6 @@
         <a href="../../index.html">Portada Principal</a>
         <a href="plataforma-prexia.html">Plataforma POA</a>
         <a href="sistema-evaluacion-prexia.html">Manual Sistema PP</a>
-        <a href="../../data/prexia-users-db.json" target="_blank">Base de Datos JSON (Git)</a>
       </div>
     </div>
   </footer>
@@ -1879,10 +1732,12 @@
 
       const publicProgressView = document.getElementById("public-progress-view");
       const loginView = document.getElementById("login-view");
+      const claveView = document.getElementById("clave-view");
       const masterView = document.getElementById("master-view");
       const studentView = document.getElementById("student-view");
-      const quickSwitcher = document.getElementById("quick-user-switcher");
-      const btnLogoutTop = document.getElementById("btn-logout-top");
+      const $ = (id) => document.getElementById(id);
+      const esc = PrexiaDB.esc;
+      let cambiandoClave = false;
       const toastBanner = document.getElementById("toast-banner");
 
       function showToast(msg) {
@@ -1898,6 +1753,8 @@
       function renderBarraRendimientoHTML(u, liq, opts) {
         const options = opts || {};
         const isRed = liq.enAlertaRoja;
+        // La alerta roja usa fondo claro: el texto blanco no se leería encima
+        options.darkBg = options.darkBg && !isRed;
         const fillClass = isRed ? "is-red" : liq.superoMeta ? "is-mint" : "";
         // Si está en alerta roja (>=3 anotaciones) y tiene 0 PP, mostramos la barra al 100% en rojo vivo para que la alerta visual sea inmediata
         const visualWidth = isRed ? Math.max(100, liq.barraPct) : liq.barraPct;
@@ -1935,65 +1792,43 @@
       }
 
       function updateTopStatusBar() {
-        const db = PrexiaDB.getDB();
-        const syncMeta = PrexiaDB.getGitSyncMeta();
-        const currentUser = PrexiaDB.getCurrentUser();
-        const dot = document.getElementById("git-status-dot");
-        const txt = document.getElementById("git-status-text");
-        const weekInd = document.getElementById("header-week-indicator");
+        const sem = PrexiaDB.getDB().meta.semanaActual || 1;
+        const st = PrexiaDB.getEstado();
+        const yo = PrexiaDB.getSesion();
+        const esMaestro = Boolean(yo && yo.rol === "maestro");
+        $("link-manual").href = esMaestro ? "manual-admin.html" : "manual-usuario.html";
+        $("link-manual").textContent = esMaestro ? "Manual de administrador" : "Manual de usuario";
+        $("header-week-indicator").textContent = `Semana ${sem} (meta ${99 + sem}%)`;
 
-        const sem = db.meta.semanaActual || 6;
-        weekInd.textContent = `Corte activo: Semana ${sem} (Exigencia ${100 + sem - 1}%)`;
+        $("live-dot").classList.toggle("dirty", st.conexion !== "en-vivo");
+        $("live-text").textContent =
+          st.conexion === "en-vivo"
+            ? `En vivo · ${st.enLinea} en línea`
+            : st.conexion === "conectando" ? "Conectando..." : "Sin conexión · reintentando";
 
-        if (syncMeta.pendingChanges > 0) {
-          dot.classList.add("dirty");
-          txt.textContent = `Git: ${syncMeta.pendingChanges} cambio(s) en navegador · Clic en "Guardar en Git"`;
-        } else {
-          dot.classList.remove("dirty");
-          txt.textContent = `DB Git: data/prexia-users-db.json · Sincronizado`;
-        }
+        const aviso = $("aviso-conexion");
+        aviso.hidden = st.conexion !== "sin-conexion";
+        aviso.textContent = st.listo
+          ? "Se perdió la conexión. Ves los últimos datos recibidos; los cambios se habilitan al reconectar."
+          : "No se pudo conectar con el servidor de PREXIA. Se reintenta automáticamente.";
 
-        const optionsHtml = [
-          `<option value="__public__">📊 Vista Pública: Progreso de Todos (Barra desde 0)</option>`,
-          `<option value="" ${!currentUser && activePlatformTab === "portal" ? "selected" : ""}>— Pantalla de Login (${db.usuarios.length - 1} participantes + Maestro) —</option>`
-        ];
-        db.usuarios.forEach((u) => {
-          const isMaster = u.rolSistema === "maestro";
-          const label = isMaster
-            ? `★ MAESTRO: ${u.nombre}`
-            : `Nivel ${u.nivel} (${PrexiaDB.LEVELS_CONFIG[u.nivel].rol}): ${u.nombre}`;
-          const selected = currentUser && currentUser.id === u.id && activePlatformTab === "portal" ? "selected" : "";
-          optionsHtml.push(`<option value="${u.username}" ${selected}>${label}</option>`);
-        });
-        quickSwitcher.innerHTML = optionsHtml.join("");
-        if (activePlatformTab === "progreso") {
-          quickSwitcher.value = "__public__";
-        }
-
-        btnLogoutTop.style.display = currentUser ? "inline-block" : "none";
-
-        const tabPortalLabel = document.getElementById("tab-portal-label");
-        if (tabPortalLabel) {
-          if (!currentUser) {
-            tabPortalLabel.textContent = "Iniciar Sesión / Acceso por Nivel (13 Participantes + Maestro)";
-          } else if (currentUser.rolSistema === "maestro") {
-            tabPortalLabel.textContent = `Panel Usuario Maestro (${currentUser.nombre})`;
-          } else {
-            tabPortalLabel.textContent = `Mi Expediente Individual (${currentUser.nombre} · Nivel ${currentUser.nivel})`;
-          }
-        }
+        $("session-box").hidden = !yo;
+        $("btn-open-clave").hidden = Boolean(yo && yo.debeCambiarClave);
+        $("btn-open-panel").hidden = !yo || yo.rol !== "maestro" || yo.debeCambiarClave;
+        $("session-name").textContent = yo ? yo.nombre : "";
+        $("tab-portal-label").textContent = !yo ? "Iniciar sesión" : yo.rol === "maestro" ? "Panel maestro" : "Mi expediente";
       }
 
       // ── RENDERIZAR APARTADO PÚBLICO: PROGRESO DE TODOS (BARRA JUSTO DESPUÉS DEL NOMBRE) ──
       function renderPublicProgressView() {
         const db = PrexiaDB.getDB();
-        const sem = db.meta.semanaActual || 6;
+        const sem = db.meta.semanaActual || 1;
         const exigenciaPct = 100 + (sem - 1);
 
         document.getElementById("pub-week-title").textContent = `Semana ${sem} · Exigencia ${exigenciaPct}%`;
 
         const estudiantes = db.usuarios
-          .filter((u) => u.rolSistema !== "maestro")
+          .filter((u) => u.rolSistema !== "maestro" && !(u.cuenta && !u.cuenta.activo))
           .sort((a, b) => (a.ordenHoja || 99) - (b.ordenHoja || 99));
 
         const countByLvl = { 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -2028,13 +1863,22 @@
             : `${superanMetaCount} de ${estudiantes.length} cumplen o superan la curva del +1%`;
         document.getElementById("pub-kpi-total-hsa").textContent = `${totalHSA} HSA`;
 
+        document.querySelectorAll("#public-level-filters .filter-pill").forEach((btn) => {
+          const f = btn.getAttribute("data-filter");
+          if (f === "all") btn.textContent = `Todos los participantes (${estudiantes.length})`;
+          else if (f === "1") btn.textContent = `Nivel 1 · Operativo (${countByLvl[1]})`;
+          else if (f === "2") btn.textContent = `Nivel 2 · Gestor (${countByLvl[2]})`;
+          else if (f === "3") btn.textContent = `Nivel 3 · Consultor Jr. (${countByLvl[3]})`;
+          else if (f === "4") btn.textContent = `Nivel 4 · Líder (${countByLvl[4]})`;
+        });
+
         const filtered = estudiantes.filter((u) => {
           if (publicFilterLevel !== "all" && String(u.nivel) !== String(publicFilterLevel)) {
             return false;
           }
           if (publicSearchQuery) {
             const q = publicSearchQuery.toLowerCase();
-            const haystack = `${u.nombre} ${u.email} ${u.correoCaracterizacion || ""} ${u.carrera} ${u.herramientasHabilidades || ""} ${u.horasSemanalesTexto || ""}`.toLowerCase();
+            const haystack = `${u.nombre} ${u.carrera} ${u.herramientasHabilidades || ""} ${u.horasSemanalesTexto || ""}`.toLowerCase();
             return haystack.includes(q);
           }
           return true;
@@ -2042,14 +1886,11 @@
 
         const tbody = document.getElementById("public-users-tbody");
         tbody.innerHTML = filtered
-          .map((u, idx) => {
+          .map((original, idx) => {
+            const u = esc(original);
             const liq = PrexiaDB.calcularLiquidacionUsuario(u, sem);
             const cfg = PrexiaDB.LEVELS_CONFIG[u.nivel];
             const numOrden = u.ordenHoja || idx + 1;
-            const correoMostrar = u.correoCaracterizacion && u.correoCaracterizacion !== "—"
-              ? `<a href="mailto:${u.correoCaracterizacion}" style="color:var(--mint-dark);text-decoration:underline;font-size:12px;">${u.correoCaracterizacion}</a>`
-              : `<span style="color:var(--muted);font-size:12px;">usr: ${u.username}</span>`;
-
             const activeMultChips = (liq.multDetalles || [])
               .map(
                 (m) => `
@@ -2075,7 +1916,6 @@
                       <strong style="font-size:14px;color:${liq.enAlertaRoja ? "#991b1b" : "var(--ink)"};display:block;">
                         ${u.nombre}
                       </strong>
-                      ${correoMostrar}
                       <div style="margin-top:4px;font-size:11px;color:var(--muted);">
                         ${u.carrera || "—"}
                       </div>
@@ -2129,92 +1969,20 @@
           .join("");
       }
 
-      // ── RENDERIZAR DIRECTORIO DE LOGIN POR NIVELES (BARRA JUSTO DESPUÉS DEL NOMBRE) ──
-      function renderLoginDirectory() {
-        const db = PrexiaDB.getDB();
-        const totalEst = db.usuarios.filter((u) => u.rolSistema !== "maestro").length;
-        document.getElementById("login-kpi-users").textContent = `${totalEst} Participantes`;
-
-        const container = document.getElementById("login-levels-directory");
-        const htmlBlocks = [];
-
-        [4, 3, 2, 1].forEach((lvl) => {
-          const cfg = PrexiaDB.LEVELS_CONFIG[lvl];
-          const usersInLevel = db.usuarios
-            .filter((u) => u.rolSistema !== "maestro" && u.nivel === lvl)
-            .sort((a, b) => (a.ordenHoja || 99) - (b.ordenHoja || 99));
-
-          const cardsHtml = usersInLevel
-            .map((u) => {
-              const liq = PrexiaDB.calcularLiquidacionUsuario(u, db.meta.semanaActual);
-              return `
-                <article class="demo-user-card" style="${liq.enAlertaRoja ? "border:2px solid #dc2626;background:#fef2f2;" : ""}">
-                  <div>
-                    <div class="demo-user-top">
-                      <div class="avatar-circle" style="${liq.enAlertaRoja ? "background:#dc2626;" : ""}">${u.avatar || "PX"}</div>
-                      <div class="demo-user-meta" style="flex:1;">
-                        <strong>${u.nombre}</strong>
-                        <span>${u.carrera || "Línea de Consultoría"} · Avance: <strong>${liq.avanceDisplay}</strong></span>
-                      </div>
-                    </div>
-                    <!-- Barra de rendimiento justo después del nombre -->
-                    ${renderBarraRendimientoHTML(u, liq)}
-                    <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4;">
-                      <strong>Habilidades:</strong> ${liq.herramientas}
-                    </div>
-                    <div class="demo-user-stats" style="margin-top:8px;">
-                      <span class="stat-pill">Pacto: ${u.hsa} HSA (Meta: ${liq.metaSemanaPP} PP)</span>
-                      <span class="stat-pill mint">Actual: ${liq.finalPP} PP (${liq.barraPct}%)</span>
-                      ${
-                        liq.numAnotaciones > 0
-                          ? `<span class="stat-pill" style="background:#fee2e2;color:#991b1b;">Incumpl.: ${liq.numAnotaciones}/3 (-${liq.puntosRestadosPP} PP)</span>`
-                          : ""
-                      }
-                    </div>
-                  </div>
-                  <div class="demo-user-actions">
-                    <code>Usuario: <strong>${u.username}</strong> · Clave: 123</code>
-                    <div style="display:flex;gap:6px;">
-                      <button type="button" class="btn-sm-action" onclick="window.verFichaSoloLectura('${u.id}')">
-                        Ficha
-                      </button>
-                      <button type="button" class="btn-enter-user" onclick="window.entrarConUsuario('${u.username}')">
-                        Gestionar / Entrar →
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              `;
-            })
-            .join("");
-
-          htmlBlocks.push(`
-            <div class="level-group-block" style="margin-bottom:16px;">
-              <div class="level-group-header">
-                <h3>Nivel ${lvl}: ${cfg.nombre} · Rol ${cfg.rol} (${usersInLevel.length} integrante${usersInLevel.length === 1 ? "" : "s"})</h3>
-                <span>Avance curricular: ${cfg.rangoPct} (${cfg.semestres})</span>
-              </div>
-              <div class="demo-user-cards">
-                ${cardsHtml || `<p style="font-size:13px;color:var(--muted);">No hay integrantes en este nivel actualmente.</p>`}
-              </div>
-            </div>
-          `);
-        });
-
-        container.innerHTML = htmlBlocks.join("");
-      }
-
       // ── RENDERIZAR VISTA MAESTRO (CON BARRA DESPUÉS DEL NOMBRE, +HORAS, MULTIPLICADORES N1-N4 Y RESTA DE PUNTOS) ──
       function renderMasterView() {
         const db = PrexiaDB.getDB();
-        const sem = db.meta.semanaActual || 6;
+        const sem = db.meta.semanaActual || 1;
         const exigenciaPct = 100 + (sem - 1);
 
+        const yo = PrexiaDB.getCurrentUser();
+        $("master-avatar").textContent = yo.avatar;
+        $("master-name").textContent = yo.nombre;
         document.getElementById("master-week-title").textContent = `Semana ${sem} · Meta ${exigenciaPct}%`;
         document.getElementById("master-week-slider").value = sem;
 
         const estudiantes = db.usuarios
-          .filter((u) => u.rolSistema !== "maestro")
+          .filter((u) => u.rolSistema !== "maestro" && !(u.cuenta && !u.cuenta.activo))
           .sort((a, b) => (a.ordenHoja || 99) - (b.ordenHoja || 99));
         const countByLvl = { 1: 0, 2: 0, 3: 0, 4: 0 };
         let totalPP = 0;
@@ -2248,18 +2016,30 @@
             : `${superanMetaCount} de ${estudiantes.length} superan la curva del +1%`;
         document.getElementById("m-kpi-badges").textContent = `${totalBadges} Insignias`;
 
-        const filtered =
-          currentFilterLevel === "all"
-            ? estudiantes
-            : estudiantes.filter((u) => String(u.nivel) === String(currentFilterLevel));
+        renderPendientes(estudiantes);
 
-        const todosMults = PrexiaDB.obtenerTodosLosMultiplicadores();
+        // Las cuentas desactivadas quedan al final y fuera de los indicadores.
+        const inactivos = db.usuarios.filter((u) => u.cuenta && !u.cuenta.activo);
+        const filtered = estudiantes
+          .concat(inactivos)
+          .filter((u) => currentFilterLevel === "all" || String(u.nivel) === String(currentFilterLevel));
 
         const tbody = document.getElementById("master-users-tbody");
         tbody.innerHTML = filtered
-          .map((u) => {
+          .map((original) => {
+            const u = esc(original);
             const liq = PrexiaDB.calcularLiquidacionUsuario(u, sem);
             const cfg = PrexiaDB.LEVELS_CONFIG[u.nivel];
+            const cuenta = u.cuenta;
+            const estadoCuenta = !cuenta.activo
+              ? "Cuenta desactivada"
+              : !cuenta.conClave
+              ? "Sin clave asignada"
+              : cuenta.debeCambiar
+              ? "Clave temporal sin cambiar"
+              : cuenta.ultimoIngreso
+              ? `Último ingreso: ${new Date(cuenta.ultimoIngreso).toLocaleDateString("es-CO", { day: "numeric", month: "short" })}`
+              : "Sin ingresos";
 
             // Multiplicadores activos actualmente (pueden ser de cualquier nivel 1..4)
             const activeChips = (liq.multDetalles || [])
@@ -2315,7 +2095,8 @@
                     <div>
                       <strong style="font-size:14px;color:${liq.enAlertaRoja ? "#991b1b" : "var(--ink)"};display:block;">${u.nombre}</strong>
                       <span style="font-size:11px;color:var(--muted);">${u.carrera}</span><br>
-                      <code style="font-size:11px;color:var(--mint-dark);">usr: ${u.username}</code>
+                      <code style="font-size:11px;color:var(--mint-dark);">${u.username}</code>
+                      <span style="display:block;font-size:11px;color:${cuenta.activo ? "var(--muted)" : "#991b1b"};">${estadoCuenta}</span>
                     </div>
                   </div>
                 </td>
@@ -2336,8 +2117,8 @@
                   </div>
                   <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);">
                     <span>Pacto HSA (${u.hsa}):</span>
-                    <button type="button" class="mult-chip-btn" style="padding:1px 5px;" onclick="window.maestroCambiarHSA('${u.id}', ${u.hsa - 1})">-</button>
-                    <button type="button" class="mult-chip-btn" style="padding:1px 5px;" onclick="window.maestroCambiarHSA('${u.id}', ${u.hsa + 1})">+</button>
+                    <button type="button" class="mult-chip-btn" style="padding:1px 5px;" aria-label="Bajar pacto" ${u.hsa <= 1 ? "disabled" : ""} onclick="window.maestroCambiarHSA('${u.id}', ${u.hsa - 1})">-</button>
+                    <button type="button" class="mult-chip-btn" style="padding:1px 5px;" aria-label="Subir pacto" ${u.hsa >= 12 ? "disabled" : ""} onclick="window.maestroCambiarHSA('${u.id}', ${u.hsa + 1})">+</button>
                     <button type="button" class="mult-chip-btn" style="padding:1px 6px;" onclick="window.maestroSumarPPManual('${u.id}', 50)" title="Añadir +50 PP manuales">+50 PP</button>
                   </div>
                 </td>
@@ -2386,7 +2167,7 @@
                     }
                   </div>
                 </td>
-                <td style="min-width:190px;">
+                <td style="min-width:330px;">
                   <span class="lvl-badge lvl-${u.nivel}">Nivel ${u.nivel} · ${cfg.rol}</span>
                   <div style="font-size:11px;color:var(--muted);margin:4px 0;">
                     Avance: <strong>${liq.avanceDisplay}</strong>
@@ -2405,6 +2186,9 @@
                     <button type="button" class="btn-sm-action" onclick="window.maestroReiniciarCero('${u.id}')">
                       ⟲ Reiniciar barra a 0
                     </button>
+                    <button type="button" class="btn-sm-action" onclick="window.editarUsuario('${u.id}')">Editar datos</button>
+                    <button type="button" class="btn-sm-action" onclick="window.nuevaClave('${u.id}')">Clave temporal</button>
+                    <button type="button" class="btn-sm-action" onclick="window.activarCuenta('${u.id}', ${!cuenta.activo})">${cuenta.activo ? "Desactivar cuenta" : "Activar cuenta"}</button>
                   </div>
                 </td>
               </tr>
@@ -2413,20 +2197,52 @@
           .join("");
       }
 
+      // ── COLA DE ENTREGABLES POR REVISAR ──
+      function renderPendientes(estudiantes) {
+        const filas = estudiantes.flatMap((u) =>
+          u.entregables.filter((e) => e.estado === "Pendiente").map((e) => ({ u: esc(u), e: esc(e) }))
+        );
+        $("pendientes-box").hidden = filas.length === 0;
+        $("pendientes-total").textContent = filas.length;
+        $("pendientes-list").innerHTML = filas
+          .map(({ u, e }) => {
+            const m = e.multId ? PrexiaDB.obtenerMultiplicadorInfo(e.multId) : null;
+            const suma = [
+              e.horas ? `${e.horas}h (+${Math.round(e.horas * 100)} PP)` : "",
+              m ? `${m.nombre} N${m.nivelOrigen} (+${m.bono}%)` : "",
+              e.insignia ? `insignia "${e.insignia}"` : ""
+            ].filter(Boolean);
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-top:1px solid var(--border);font-family:var(--font-display);font-size:13px;">
+                <div style="flex:1;min-width:220px;overflow-wrap:anywhere;">
+                  <strong style="display:block;font-size:14px;">${e.titulo}</strong>
+                  <span style="color:var(--muted);">${u.nombre} · Semana ${e.semana} · ${suma.join(" · ") || "Sin puntos"}</span>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn-sm-action promote" onclick="window.revisarEntregable('${u.id}', '${e.id}', true)">Aprobar</button>
+                  <button type="button" class="btn-sm-action" onclick="window.revisarEntregable('${u.id}', '${e.id}', false)">Rechazar</button>
+                </div>
+              </div>`;
+          })
+          .join("");
+      }
+
       // ── RENDERIZAR VISTA INDIVIDUAL DEL ESTUDIANTE ──
-      function renderStudentView(user) {
+      function renderStudentView(original) {
+        const user = esc(original);
         const db = PrexiaDB.getDB();
-        const sem = db.meta.semanaActual || 6;
+        const sem = db.meta.semanaActual || 1;
         const liq = PrexiaDB.calcularLiquidacionUsuario(user, sem);
         const cfg = PrexiaDB.LEVELS_CONFIG[user.nivel];
 
-        const loggedUser = PrexiaDB.getCurrentUser();
-        const isMasterInspecting = loggedUser && loggedUser.rolSistema === "maestro" && inspectedStudentId;
+        const isMasterInspecting = PrexiaDB.getSesion().rol === "maestro";
+        const soloMaestro = (html) => (isMasterInspecting ? html : "");
+        studentView.querySelectorAll("[data-maestro]").forEach((el) => (el.hidden = !isMasterInspecting));
         document.getElementById("master-inspect-banner").style.display = isMasterInspecting ? "flex" : "none";
 
-        document.getElementById("st-avatar").textContent = user.avatar || "PX";
+        document.getElementById("st-avatar").textContent = original.avatar || "PX";
         document.getElementById("st-level-badge").textContent = `NIVEL ${user.nivel} · ${cfg.nombre.toUpperCase()} · ROL ${cfg.rol.toUpperCase()}`;
-        document.getElementById("st-name").textContent = user.nombre;
+        document.getElementById("st-name").textContent = original.nombre;
 
         // Barra de rendimiento justo después del nombre en el encabezado individual
         const stNameBarEl = document.getElementById("st-name-perf-bar");
@@ -2434,7 +2250,7 @@
           stNameBarEl.innerHTML = renderBarraRendimientoHTML(user, liq, { darkBg: true });
         }
 
-        document.getElementById("st-meta-line").textContent = `${user.carrera} · Avance hoja: ${liq.avanceDisplay} · Horas Semanales: ${liq.horasDisplay} · Herramientas: ${liq.herramientas}`;
+        document.getElementById("st-meta-line").textContent = `${original.carrera} · Avance de carrera: ${original.porcentajeAvanceTexto} · Horas semanales: ${original.horasSemanalesTexto} · ${original.herramientasHabilidades}`;
 
         document.getElementById("st-week-label").textContent = `Liquidación Semana ${sem} (Meta ${liq.curvaPct}%)`;
         const bigPP = document.getElementById("st-final-pp-big");
@@ -2453,8 +2269,8 @@
           : liq.superoMeta
           ? "✓ Supera la meta progresiva con insignia"
           : `Suma horas o multiplicadores (N1 a N4) para avanzar la barra`;
-        document.getElementById("st-kpi-career").textContent = `${liq.avanceDisplay}`;
-        document.getElementById("st-kpi-credits").textContent = `Correo caracterización: ${liq.correoHoja}`;
+        document.getElementById("st-kpi-career").textContent = `${liq.numAnotaciones} / 3`;
+        document.getElementById("st-kpi-credits").textContent = `${liq.puntosRestadosPP} PP restados (rojo a las 3 anotaciones)`;
 
         // Controles de Puntos / Hora (arranca desde 0)
         const hoursBox = document.getElementById("st-hours-controls-box");
@@ -2470,7 +2286,7 @@
                   ${liq.puntosExtraManual ? ` · Puntos manuales extra: <strong>+${liq.puntosExtraManual} PP</strong>` : ""}
                 </span>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+${soloMaestro(`              <div style="display:flex;flex-wrap:wrap;gap:6px;">
                 <button type="button" class="btn-enter-user" onclick="window.maestroAjustarHoras('${user.id}', 1)">
                   +1 Hora (+100 PP)
                 </button>
@@ -2489,7 +2305,7 @@
                 <button type="button" class="btn-sm-action" onclick="window.maestroReiniciarCero('${user.id}')">
                   ⟲ Reiniciar Barra a 0
                 </button>
-              </div>
+              </div>`)}
             </div>
           `;
         }
@@ -2500,7 +2316,7 @@
           btn.classList.toggle("active", lvlAttr === studentMultFilterLevel);
           btn.onclick = () => {
             studentMultFilterLevel = lvlAttr;
-            renderStudentView(PrexiaDB.getDB().usuarios.find((u) => u.id === user.id) || user);
+            renderApp();
           };
         });
 
@@ -2532,12 +2348,9 @@
                   </strong>
                   <p style="font-size:13px;color:var(--muted);margin:4px 0 0;">${m.condicion}</p>
                 </div>
-                <button type="button"
-                  class="btn-enter-user"
-                  style="background:${active ? (esOtroNivel ? "#1d4ed8" : "#0f652e") : "var(--navy)"};white-space:nowrap;"
-                  onclick="window.estudianteToggleMult('${user.id}', '${m.id}')">
-                  ${active ? `✓ Acreditado (+${ppEquiv} PP)` : `+ Acreditar [N${m.nivelOrigen}]`}
-                </button>
+                ${isMasterInspecting
+                  ? `<button type="button" class="btn-enter-user" style="background:${active ? (esOtroNivel ? "#1d4ed8" : "#0f652e") : "var(--navy)"};white-space:nowrap;" onclick="window.maestroToggleMult('${user.id}', '${m.id}')">${active ? `✓ Acreditado (+${ppEquiv} PP)` : `+ Acreditar [N${m.nivelOrigen}]`}</button>`
+                  : active ? `<span class="stat-pill mint" style="white-space:nowrap;">✓ Acreditado (+${ppEquiv} PP)</span>` : ""}
               </div>
             `;
           })
@@ -2545,8 +2358,9 @@
 
         // Selector de multiplicadores en el formulario de entregables (incluye los 4 niveles)
         const delivMultSelect = document.getElementById("deliv-mult");
+        const multElegido = delivMultSelect.value;
         delivMultSelect.innerHTML =
-          `<option value="">— Solo registrar entregable —</option>` +
+          `<option value="">Sin multiplicador</option>` +
           [1, 2, 3, 4]
             .map((lvlNum) => {
               const lCfg = PrexiaDB.LEVELS_CONFIG[lvlNum];
@@ -2559,6 +2373,11 @@
               return `<optgroup label="Nivel ${lvlNum} — ${lCfg.nombre}">${opts}</optgroup>`;
             })
             .join("");
+        delivMultSelect.value = multElegido;
+        $("deliv-desc").textContent = isMasterInspecting
+          ? "Se registra aprobado y suma de inmediato."
+          : "Lo revisa la coordinación. Las horas y el multiplicador se suman cuando lo aprueben.";
+        $("btn-deliv").textContent = isMasterInspecting ? "Registrar y acreditar" : "Enviar a revisión";
 
         // Sección de Resta de Puntos: Incumplimiento de fecha y hora de entrega o encuentro sin justa causa (Rojo a las 3)
         const penPill = document.getElementById("st-penalty-counter-pill");
@@ -2577,11 +2396,11 @@
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:1px solid #fca5a5;border-radius:3px;margin-bottom:6px;font-family:var(--font-display);font-size:12px;">
                 <div>
                   <strong style="color:#991b1b;">Anotación #${i + 1}: ${a.motivo}</strong>
-                  <span style="display:block;color:var(--muted);font-size:11px;">Fecha: ${a.fecha} · Semana ${a.semana || sem} · ${a.detalle || "Sin justa causa"}</span>
+                  <span style="display:block;color:var(--muted);font-size:11px;">Fecha: ${a.fecha} · Semana ${a.semana || sem} · ${a.detalle || "Sin detalle"}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
                   <strong style="color:#dc2626;">-${a.puntosRestados} PP</strong>
-                  <button type="button" class="btn-sm-action" onclick="window.maestroQuitarIncumplimientoId('${user.id}', '${a.id}')">✕ Quitar</button>
+                  ${soloMaestro(`<button type="button" class="btn-sm-action" onclick="window.maestroQuitarIncumplimiento('${user.id}', '${a.id}')">✕ Quitar</button>`)}
                 </div>
               </div>
             `
@@ -2589,8 +2408,8 @@
             .join("");
 
           penArea.innerHTML = `
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
-              <input type="text" id="st-penalty-detail-input" placeholder="Detalle opcional (ej. No asistió a sesión martes 4pm sin excusa)..."
+            ${soloMaestro(`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+              <input type="text" id="st-penalty-detail-input" maxlength="300" aria-label="Detalle de la anotación" placeholder="Detalle opcional (ej. No asistió a sesión martes 4pm sin excusa)..."
                 style="flex:1;min-width:220px;padding:8px 10px;border:1px solid #fca5a5;border-radius:3px;font-family:var(--font-display);font-size:12px;" />
               <button type="button"
                 class="btn-enter-user"
@@ -2605,7 +2424,7 @@
                      </button>`
                   : ""
               }
-            </div>
+            </div>`)}
             <div>
               ${
                 anotacionesList ||
@@ -2661,7 +2480,7 @@
                 <strong style="color:var(--ink);display:block;">${e.titulo}</strong>
                 <span style="color:var(--muted);">Semana ${e.semana} · ${e.tipo}</span>
               </div>
-              <span class="lvl-badge lvl-1">${e.estado}</span>
+              <span class="lvl-badge lvl-1 ${e.estado === "Pendiente" ? "estado-pendiente" : e.estado === "Rechazado" ? "estado-rechazado" : ""}">${e.estado}</span>
             </div>
           `
           )
@@ -2678,11 +2497,11 @@
             (h) => `
             <tr>
               <td><strong>Sem. ${h.semana}</strong></td>
-              <td>${h.basePP} PP</td>
+              <td>${h.puntosHoraPP} PP</td>
               <td>${h.metaPP} PP</td>
-              <td>+${h.bonoPct}%</td>
-              <td><strong>${h.finalPP} PP</strong></td>
-              <td><strong style="color:${h.cumplimiento >= 100 ? "#0f652e" : "#b45309"};">${h.cumplimiento}%</strong></td>
+              <td>+${h.bonoPP} PP</td>
+              <td>-${h.puntosRestadosPP} PP</td>
+              <td><strong style="color:${h.cumplimiento >= 100 ? "#0f652e" : "#b45309"};">${h.finalPP} PP (${h.cumplimiento}%)</strong></td>
             </tr>
           `
           )
@@ -2705,97 +2524,111 @@
         document.getElementById("btn-st-force-levelup").onclick = () => window.maestroAvanzarCreditos(user.id, true);
 
         const formDeliv = document.getElementById("form-student-deliverable");
-        formDeliv.onsubmit = (ev) => {
+        formDeliv.onsubmit = async (ev) => {
           ev.preventDefault();
-          const titulo = document.getElementById("deliv-title").value.trim();
-          const multId = document.getElementById("deliv-mult").value;
-          const badge = document.getElementById("deliv-badge").value.trim();
-          if (!titulo) return;
-          PrexiaDB.agregarEntregable(user.id, {
-            titulo,
-            multId: multId || null,
-            insigniaExtra: badge || null,
-            tipo: multId ? "Multiplicador verificable" : `Entregable Nivel ${user.nivel}`,
-            estado: "Aprobado"
-          });
-          document.getElementById("deliv-title").value = "";
-          document.getElementById("deliv-badge").value = "";
-          showToast(`Entregable registrado y barra de rendimiento actualizada para ${user.nombre}.`);
-          renderApp();
+          const ok = await ejecutar(
+            "entregable.agregar",
+            {
+              userId: user.id,
+              titulo: $("deliv-title").value,
+              horas: $("deliv-hours").value,
+              multId: $("deliv-mult").value || null,
+              insignia: $("deliv-badge").value
+            },
+            $("btn-deliv")
+          );
+          if (ok) formDeliv.reset();
         };
       }
 
       // ── ENRUTADOR DE VISTAS ──
       function renderApp() {
+        // Al redibujar, el foco vuelve al mismo botón para quien usa teclado.
+        const foco = document.activeElement && document.activeElement.getAttribute("onclick");
         updateTopStatusBar();
-        renderPublicProgressView();
+        const yo = PrexiaDB.getSesion();
+        const enProgreso = activePlatformTab === "progreso";
+        $("tab-btn-progreso").classList.toggle("active", enProgreso);
+        $("tab-btn-portal").classList.toggle("active", !enProgreso);
 
-        const tabBtnProgreso = document.getElementById("tab-btn-progreso");
-        const tabBtnPortal = document.getElementById("tab-btn-portal");
-        const currentUser = PrexiaDB.getCurrentUser();
-        const db = PrexiaDB.getDB();
-
-        if (activePlatformTab === "progreso") {
-          tabBtnProgreso.classList.add("active");
-          tabBtnPortal.classList.remove("active");
-          publicProgressView.style.display = "block";
-          loginView.style.display = "none";
-          masterView.style.display = "none";
-          studentView.style.display = "none";
-          return;
+        const debeCambiar = Boolean(yo && (yo.debeCambiarClave || cambiandoClave));
+        const objetivo = yo && yo.rol === "maestro"
+          ? PrexiaDB.getDB().usuarios.find((u) => u.id === inspectedStudentId)
+          : PrexiaDB.getCurrentUser();
+        let vista = publicProgressView;
+        if (!enProgreso) {
+          if (!yo) vista = loginView;
+          else if (debeCambiar) vista = claveView;
+          else if (yo.rol === "maestro" && !objetivo) vista = masterView;
+          else vista = studentView;
         }
+        [publicProgressView, loginView, claveView, masterView, studentView].forEach((v) => {
+          v.hidden = v !== vista;
+        });
 
-        tabBtnProgreso.classList.remove("active");
-        tabBtnPortal.classList.add("active");
-        publicProgressView.style.display = "block";
-
-        if (!currentUser) {
-          loginView.style.display = "block";
-          masterView.style.display = "none";
-          studentView.style.display = "none";
-          renderLoginDirectory();
-          return;
+        if (vista === publicProgressView) renderPublicProgressView();
+        else if (vista === masterView) renderMasterView();
+        else if (vista === studentView) renderStudentView(objetivo);
+        else if (vista === claveView) {
+          $("clave-user").value = yo.nombre;
+          $("clave-sub").textContent = yo.debeCambiarClave
+            ? "Entraste con una clave temporal. Crea la tuya para continuar."
+            : "Se cerrará tu sesión en los demás dispositivos.";
+          $("btn-clave-cancelar").hidden = yo.debeCambiarClave;
         }
-
-        loginView.style.display = "none";
-
-        if (currentUser.rolSistema === "maestro") {
-          if (inspectedStudentId) {
-            const target = db.usuarios.find((u) => u.id === inspectedStudentId);
-            if (target) {
-              masterView.style.display = "none";
-              studentView.style.display = "block";
-              renderStudentView(target);
-              return;
-            }
-          }
-          masterView.style.display = "block";
-          studentView.style.display = "none";
-          renderMasterView();
-        } else {
-          masterView.style.display = "none";
-          studentView.style.display = "block";
-          renderStudentView(currentUser);
+        if (foco) {
+          const mismo = [...document.querySelectorAll("button[onclick]")].find((b) => b.getAttribute("onclick") === foco);
+          if (mismo) mismo.focus({ preventScroll: true });
         }
       }
 
-      // ── FUNCIONES GLOBALES INTERACTIVAS ──
+      // ── ACCIONES ──
+      // Todo cambio pasa por el servidor. Devuelve null si falló, y ya mostró el motivo.
+      async function ejecutar(tipo, args, boton) {
+        if (boton) boton.disabled = true;
+        try {
+          const r = await PrexiaDB.accion(tipo, args);
+          showToast(r.resumen);
+          if (r.credencial) mostrarCredencial(r.credencial);
+          return r;
+        } catch (err) {
+          showToast(err.message);
+          return null;
+        } finally {
+          if (boton) boton.disabled = false;
+        }
+      }
+
+      function confirmar(titulo, detalle, boton) {
+        const dlg = $("dlg-confirmar");
+        $("confirmar-title").textContent = titulo;
+        $("confirmar-texto").textContent = detalle;
+        $("confirmar-si").textContent = boton;
+        dlg.returnValue = "";
+        dlg.showModal();
+        return new Promise((resolve) => dlg.addEventListener("close", () => resolve(dlg.returnValue === "si"), { once: true }));
+      }
+
+      const nombreDe = (id) => (PrexiaDB.getDB().usuarios.find((u) => u.id === id) || {}).nombre || "";
+
       window.cambiarPestanaPlataforma = function (tab) {
         activePlatformTab = tab === "progreso" ? "progreso" : "portal";
+        cambiandoClave = false;
         renderApp();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0 });
       };
 
       window.verFichaSoloLectura = function (userId) {
         const db = PrexiaDB.getDB();
-        const user = db.usuarios.find((u) => u.id === userId);
-        if (!user) return;
-        const sem = db.meta.semanaActual || 6;
+        const original = db.usuarios.find((u) => u.id === userId);
+        if (!original) return;
+        const user = esc(original);
+        const sem = db.meta.semanaActual || 1;
         const liq = PrexiaDB.calcularLiquidacionUsuario(user, sem);
         const cfg = PrexiaDB.LEVELS_CONFIG[user.nivel];
 
-        document.getElementById("ro-modal-name").textContent = user.nombre;
-        document.getElementById("ro-modal-sub").textContent = `Nivel ${user.nivel} (${cfg.nombre} · Rol ${cfg.rol}) · ${user.carrera || "Línea de Consultoría"} · Correo: ${liq.correoHoja}`;
+        document.getElementById("ro-modal-name").textContent = original.nombre;
+        document.getElementById("ro-modal-sub").textContent = `Nivel ${user.nivel} (${cfg.nombre} · Rol ${cfg.rol}) · ${original.carrera || "Línea de Consultoría"}`;
 
         const multsHtml = (liq.multDetalles || [])
           .map((m) => `<span class="ro-chip">✓ [Nivel ${m.nivelOrigen}] ${m.nombre} (+${m.bono}%)</span>`)
@@ -2850,346 +2683,280 @@
           </div>
         `;
 
-        document.getElementById("readonly-user-modal").classList.add("open");
-      };
-
-      window.cerrarModalSoloLectura = function () {
-        document.getElementById("readonly-user-modal").classList.remove("open");
-      };
-
-      window.entrarConUsuario = function (username) {
-        inspectedStudentId = null;
-        activePlatformTab = "portal";
-        const res = PrexiaDB.login(username, "123");
-        if (res.ok) {
-          showToast(`Sesión iniciada como ${res.user.nombre} (${res.user.rolSistema === "maestro" ? "Usuario Maestro" : "Nivel " + res.user.nivel}).`);
-          renderApp();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
+        $("dlg-ficha").showModal();
       };
 
       window.inspeccionarEstudiante = function (userId) {
         inspectedStudentId = userId;
-        activePlatformTab = "portal";
         renderApp();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0 });
       };
-
       window.volverAPanelMaestro = function () {
         inspectedStudentId = null;
         renderApp();
       };
 
-      window.maestroToggleMult = function (userId, multId) {
-        const mInfo = PrexiaDB.obtenerMultiplicadorInfo(multId);
-        const u = PrexiaDB.toggleMultiplicador(userId, multId);
-        if (u) {
-          const added = (u.multiplicadoresActivos || []).includes(multId);
-          showToast(
-            `${added ? "✓ Multiplicador añadido" : "Multiplicador retirado"}: [Nivel ${mInfo ? mInfo.nivelOrigen : ""}] ${mInfo ? mInfo.nombre : multId} para ${u.nombre}.`
-          );
-          renderApp();
+      window.maestroToggleMult = (userId, multId) => ejecutar("mult.alternar", { userId, multId });
+      window.maestroAjustarHoras = (userId, delta) => ejecutar("horas.ajustar", { userId, delta });
+      window.maestroSetHoras = (userId, horas) => ejecutar("horas.fijar", { userId, horas });
+      window.maestroSumarPPManual = (userId, delta) => ejecutar("puntos.ajustar", { userId, delta });
+      window.maestroCambiarHSA = (userId, hsa) => ejecutar("hsa.fijar", { userId, hsa });
+      window.maestroAgregarIncumplimiento = (userId) => ejecutar("anotacion.agregar", { userId });
+      window.agregarIncumplimientoConDetalle = (userId) =>
+        ejecutar("anotacion.agregar", { userId, detalle: $("st-penalty-detail-input").value });
+      window.maestroQuitarIncumplimiento = (userId, anotacionId) => ejecutar("anotacion.quitar", { userId, anotacionId });
+      window.revisarEntregable = (userId, entregableId, aprobar) =>
+        ejecutar("entregable.revisar", { userId, entregableId, aprobar });
+
+      window.maestroAvanzarCreditos = async (userId, ascender) => {
+        if (ascender && !(await confirmar(`¿Ascender a ${nombreDe(userId)}?`, "Sube un nivel y se ajustan sus créditos al mínimo de ese nivel. No hay un botón para bajarlo.", "Ascender"))) return;
+        ejecutar("creditos.avanzar", { userId, ascender });
+      };
+      window.maestroReiniciarCero = async (userId) => {
+        if (await confirmar(`¿Reiniciar la barra de ${nombreDe(userId)}?`, "Se borran sus horas, multiplicadores, anotaciones e historial de semanas.", "Reiniciar a 0 PP")) {
+          ejecutar("progreso.reiniciar", { userId });
+        }
+      };
+      window.maestroReiniciarTodoCero = async () => {
+        if (await confirmar("¿Reiniciar las barras de toda la cohorte?", "Se borran horas, multiplicadores, anotaciones e historial de todos. Descarga antes un respaldo si lo necesitas.", "Reiniciar a todos")) {
+          ejecutar("progreso.reiniciar", { userId: "todos" });
+        }
+      };
+      window.activarCuenta = async (userId, activo) => {
+        if (!activo && !(await confirmar(`¿Desactivar la cuenta de ${nombreDe(userId)}?`, "No podrá entrar y dejará de aparecer en el tablero. Su expediente se conserva y puedes reactivarla.", "Desactivar"))) return;
+        ejecutar("usuario.activar", { userId, activo });
+      };
+      window.nuevaClave = async (userId) => {
+        if (await confirmar(`¿Crear una clave temporal para ${nombreDe(userId)}?`, "Su contraseña actual deja de funcionar y se cierran sus sesiones.", "Crear clave")) {
+          ejecutar("usuario.clave", { userId });
         }
       };
 
-      window.estudianteToggleMult = function (userId, multId) {
-        window.maestroToggleMult(userId, multId);
-      };
-
-      window.maestroAjustarHoras = function (userId, deltaHoras) {
-        const u = PrexiaDB.ajustarHorasCumplidas(userId, deltaHoras);
-        if (u) {
-          showToast(`Horas cumplidas actualizadas a ${u.horasCumplidas}h (${u.horasCumplidas * 100} PP) para ${u.nombre}.`);
-          renderApp();
+      // ── CUENTAS ──
+      function mostrarCredencial(c) {
+        $("cred-nombre").textContent = c.nombre;
+        $("cred-usuario").textContent = c.usuario;
+        $("cred-clave").textContent = c.clave;
+        $("btn-copiar-cred").textContent = "Copiar";
+        $("dlg-clave").showModal();
+      }
+      $("btn-copiar-cred").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(`Usuario: ${$("cred-usuario").textContent}\nClave temporal: ${$("cred-clave").textContent}`);
+          $("btn-copiar-cred").textContent = "Copiado";
+        } catch {
+          $("btn-copiar-cred").textContent = "Selecciona y copia el texto";
         }
-      };
+      });
+      $("dlg-clave").addEventListener("close", () => {
+        $("cred-clave").textContent = "";
+      });
 
-      window.maestroSetHoras = function (userId, nuevasHoras) {
-        const u = PrexiaDB.establecerHorasCumplidas(userId, nuevasHoras);
-        if (u) {
-          showToast(`Horas cumplidas fijadas en ${u.horasCumplidas}h (${u.horasCumplidas * 100} PP) para ${u.nombre}.`);
-          renderApp();
-        }
-      };
-
-      window.maestroSumarPPManual = function (userId, deltaPP) {
-        const u = PrexiaDB.ajustarPuntosManual(userId, deltaPP, "Bonificación directa de puntos por hora/actividad");
-        if (u) {
-          showToast(`Se sumaron +${deltaPP} PP a la barra de rendimiento de ${u.nombre}.`);
-          renderApp();
-        }
-      };
-
-      window.maestroAgregarIncumplimiento = function (userId) {
-        const res = PrexiaDB.agregarAnotacionIncumplimiento(userId, {
-          puntosRestados: 50,
-          detalle: "Incumplimiento de fecha y hora de entrega o encuentro sin justa causa"
+      let editandoId = null;
+      function abrirFormUsuario(u) {
+        editandoId = u ? u.id : null;
+        $("form-usuario").reset();
+        $("us-error").style.display = "none";
+        $("dlg-usuario-title").textContent = u ? "Editar datos" : "Registrar integrante";
+        $("us-guardar").textContent = u ? "Guardar cambios" : "Registrar y crear clave";
+        $("form-usuario").querySelectorAll("[data-crear]").forEach((el) => {
+          el.hidden = Boolean(u);
+          el.querySelector("input").disabled = Boolean(u);
         });
-        if (res) {
-          if (res.enAlertaRoja) {
-            showToast(`🚨 ALERTA ROJA: ${res.user.nombre} acumuló ${res.totalAnotaciones} anotaciones de incumplimiento. Barra en ROJO.`);
-          } else {
-            showToast(`⚠ Anotación ${res.totalAnotaciones}/3 registrada (-50 PP) para ${res.user.nombre}.`);
-          }
-          renderApp();
-        }
-      };
-
-      window.agregarIncumplimientoConDetalle = function (userId) {
-        const inp = document.getElementById("st-penalty-detail-input");
-        const detalle = inp && inp.value.trim() ? inp.value.trim() : "Incumplimiento de fecha y hora de entrega o encuentro sin justa causa";
-        const res = PrexiaDB.agregarAnotacionIncumplimiento(userId, {
-          puntosRestados: 50,
-          detalle
-        });
-        if (res) {
-          if (res.enAlertaRoja) {
-            showToast(`🚨 ALERTA ROJA: ${res.user.nombre} lleva ${res.totalAnotaciones}/3 anotaciones. Barra en ROJO.`);
-          } else {
-            showToast(`⚠ Anotación ${res.totalAnotaciones}/3 registrada (-50 PP) para ${res.user.nombre}.`);
-          }
-          renderApp();
-        }
-      };
-
-      window.maestroQuitarIncumplimiento = function (userId) {
-        const u = PrexiaDB.eliminarAnotacionIncumplimiento(userId);
         if (u) {
-          showToast(`Anotación de incumplimiento eliminada para ${u.nombre} (${(u.anotaciones || []).length}/3).`);
-          renderApp();
+          $("us-nombre").value = u.nombre;
+          $("us-username").value = u.username;
+          $("us-email").value = u.email;
+          $("us-carrera").value = u.carrera;
+          $("us-habilidades").value = u.herramientasHabilidades;
         }
-      };
+        $("dlg-usuario").showModal();
+      }
+      $("btn-nuevo-usuario").addEventListener("click", () => abrirFormUsuario(null));
+      window.editarUsuario = (id) => abrirFormUsuario(PrexiaDB.getDB().usuarios.find((u) => u.id === id));
 
-      window.maestroQuitarIncumplimientoId = function (userId, anotId) {
-        const u = PrexiaDB.eliminarAnotacionIncumplimiento(userId, anotId);
-        if (u) {
-          showToast(`Anotación eliminada para ${u.nombre} (${(u.anotaciones || []).length}/3).`);
-          renderApp();
-        }
-      };
-
-      window.maestroReiniciarCero = function (userId) {
-        const u = PrexiaDB.reiniciarProgresoUsuario(userId);
-        if (u) {
-          showToast(`Barra de rendimiento de ${u.nombre} reiniciada a 0 PP.`);
-          renderApp();
-        }
-      };
-
-      window.maestroCambiarHSA = function (userId, nuevasHSA) {
-        const u = PrexiaDB.actualizarPactoHSA(userId, nuevasHSA);
-        if (u) {
-          showToast(`Pacto actualizado a ${u.hsa} HSA (${u.hsa * 100} PP base) para ${u.nombre}.`);
-          renderApp();
-        }
-      };
-
-      window.maestroAvanzarCreditos = function (userId, forzarAscensoNivel) {
-        const res = PrexiaDB.avanzarCrecimientoUsuario(userId, {
-          creditosExtra: 18,
-          forzarAscensoNivel
-        });
-        if (res) {
-          if (res.ascendio) {
-            const cfg = PrexiaDB.LEVELS_CONFIG[res.nivelNuevo];
-            showToast(`🎉 ¡${res.user.nombre} ascendió a Nivel ${res.nivelNuevo} (${cfg.nombre} · Rol ${cfg.rol})!`);
-          } else {
-            showToast(`Avance académico registrado para ${res.user.nombre} (${res.user.creditosAprobados}/172 créditos).`);
-          }
-          renderApp();
-        }
-      };
-
-      window.abrirModalGit = function () {
-        document.getElementById("git-modal").classList.add("open");
-      };
-
-      window.cerrarModalGit = function () {
-        document.getElementById("git-modal").classList.remove("open");
-      };
-
-      // ── EVENTOS DE FORMULARIOS Y BOTONES ──
-      document.getElementById("login-form").addEventListener("submit", (e) => {
+      $("form-usuario").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const u = document.getElementById("login-user").value;
-        const p = document.getElementById("login-pass").value;
-        const errBox = document.getElementById("login-error-box");
-        const res = PrexiaDB.login(u, p);
-        if (!res.ok) {
-          errBox.textContent = res.error;
-          errBox.style.display = "block";
-        } else {
-          errBox.style.display = "none";
-          inspectedStudentId = null;
-          activePlatformTab = "portal";
-          showToast(`Bienvenido(a), ${res.user.nombre}.`);
-          renderApp();
+        const datos = Object.fromEntries(new FormData(e.target));
+        const boton = $("us-guardar");
+        boton.disabled = true;
+        try {
+          const r = await PrexiaDB.accion(
+            editandoId ? "usuario.editar" : "usuario.crear",
+            editandoId ? Object.assign(datos, { userId: editandoId }) : datos
+          );
+          $("dlg-usuario").close();
+          showToast(r.resumen);
+          if (r.credencial) mostrarCredencial(r.credencial);
+        } catch (err) {
+          $("us-error").textContent = err.message;
+          $("us-error").style.display = "block";
+        } finally {
+          boton.disabled = false;
         }
       });
 
-      quickSwitcher.addEventListener("change", () => {
-        const val = quickSwitcher.value;
-        if (val === "__public__") {
-          window.cambiarPestanaPlataforma("progreso");
-        } else if (!val) {
-          PrexiaDB.logout();
-          inspectedStudentId = null;
-          activePlatformTab = "portal";
-          renderApp();
-        } else {
-          window.entrarConUsuario(val);
+      // ── BITÁCORA, CONTACTOS Y RESPALDO ──
+      $("btn-open-panel").addEventListener("click", async () => {
+        const hora = (f) => new Date(f).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
+        $("panel-bitacora").innerHTML = $("panel-contactos").innerHTML = "<li>Cargando...</li>";
+        $("dlg-panel").showModal();
+        try {
+          const { bitacora, contactos } = esc(await PrexiaDB.panel());
+          $("panel-bitacora").innerHTML =
+            bitacora.map((b) => `<li><strong>${b.accion}</strong><br><span style="color:var(--muted);">${b.actor} · ${hora(b.fecha)}</span></li>`).join("") ||
+            "<li>Aún no hay cambios.</li>";
+          $("panel-contactos").innerHTML =
+            contactos.map((c) => `<li><strong>${c.nombre}</strong> · <a href="mailto:${c.correo}">${c.correo}</a><br>${c.motivo}: ${c.mensaje}<br><span style="color:var(--muted);">${hora(c.fecha)}</span></li>`).join("") ||
+            "<li>Aún no hay solicitudes.</li>";
+        } catch (err) {
+          $("panel-bitacora").textContent = err.message;
+          $("panel-contactos").textContent = "";
         }
       });
 
-      btnLogoutTop.addEventListener("click", () => {
-        PrexiaDB.logout();
-        inspectedStudentId = null;
-        showToast("Sesión finalizada. Selecciona cualquier usuario o consulta el progreso público.");
+      // ── SESIÓN ──
+      document.querySelectorAll("[data-ver]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const campo = $(btn.dataset.ver);
+          const ver = campo.type === "password";
+          campo.type = ver ? "text" : "password";
+          btn.textContent = ver ? "Ocultar" : "Mostrar";
+          btn.setAttribute("aria-pressed", String(ver));
+        });
+      });
+
+      async function enviarSesion(e, cajaError, tarea) {
+        e.preventDefault();
+        const boton = e.target.querySelector('[type="submit"]');
+        boton.disabled = true;
+        cajaError.style.display = "none";
+        try {
+          await tarea();
+          e.target.reset();
+          document.querySelectorAll('[data-ver][aria-pressed="true"]').forEach((b) => b.click());
+          renderApp();
+          window.scrollTo({ top: 0 });
+        } catch (err) {
+          cajaError.textContent = err.message;
+          cajaError.style.display = "block";
+        } finally {
+          boton.disabled = false;
+        }
+      }
+
+      $("login-form").addEventListener("submit", (e) =>
+        enviarSesion(e, $("login-error-box"), async () => {
+          const yo = await PrexiaDB.login($("login-user").value.trim(), $("login-pass").value);
+          inspectedStudentId = null;
+          showToast(`Hola, ${yo.nombre}.`);
+        })
+      );
+
+      $("clave-form").addEventListener("submit", (e) =>
+        enviarSesion(e, $("clave-error"), async () => {
+          await PrexiaDB.cambiarClave($("clave-actual").value, $("clave-nueva").value);
+          cambiandoClave = false;
+          showToast("Contraseña guardada.");
+        })
+      );
+
+      $("btn-open-clave").addEventListener("click", () => {
+        activePlatformTab = "portal";
+        cambiandoClave = true;
+        renderApp();
+        $("clave-actual").focus();
+      });
+      $("btn-clave-cancelar").addEventListener("click", () => {
+        cambiandoClave = false;
+        $("clave-form").reset();
         renderApp();
       });
 
-      document.getElementById("master-week-slider").addEventListener("input", (e) => {
-        PrexiaDB.cambiarSemanaGlobal(e.target.value);
-        renderApp();
+      $("btn-logout-top").addEventListener("click", async () => {
+        try {
+          await PrexiaDB.logout();
+          inspectedStudentId = null;
+          cambiandoClave = false;
+          renderApp();
+          showToast("Sesión cerrada.");
+        } catch (err) {
+          showToast(err.message);
+        }
       });
 
-      document.getElementById("btn-advance-week").addEventListener("click", () => {
-        const db = PrexiaDB.getDB();
-        const next = db.meta.semanaActual < 16 ? db.meta.semanaActual + 1 : 1;
-        PrexiaDB.cambiarSemanaGlobal(next);
-        showToast(`Corte avanzado a Semana ${next} (Meta exigida: ${100 + next - 1}%).`);
-        renderApp();
+      // ── SEMANA Y FILTROS ──
+      $("master-week-slider").addEventListener("input", (e) => {
+        $("master-week-title").textContent = `Semana ${e.target.value} · Meta ${99 + Number(e.target.value)}%`;
+      });
+      $("master-week-slider").addEventListener("change", async (e) => {
+        if (!(await ejecutar("semana.fijar", { semana: e.target.value }))) renderApp();
+      });
+      $("btn-advance-week").addEventListener("click", () => {
+        const semana = PrexiaDB.getDB().meta.semanaActual;
+        if (semana >= 16) showToast("La semana 16 es la última del semestre.");
+        else ejecutar("semana.fijar", { semana: semana + 1 });
       });
 
       document.querySelectorAll("#master-level-filters .filter-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#master-level-filters .filter-pill").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
+          document.querySelectorAll("#master-level-filters .filter-pill").forEach((b) => b.classList.toggle("active", b === btn));
           currentFilterLevel = btn.getAttribute("data-filter");
           renderMasterView();
         });
       });
-
       document.querySelectorAll("#public-level-filters .filter-pill").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll("#public-level-filters .filter-pill").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
+          document.querySelectorAll("#public-level-filters .filter-pill").forEach((b) => b.classList.toggle("active", b === btn));
           publicFilterLevel = btn.getAttribute("data-filter");
           renderPublicProgressView();
         });
       });
-
-      const pubSearchInput = document.getElementById("public-search-input");
-      if (pubSearchInput) {
-        pubSearchInput.addEventListener("input", (e) => {
-          publicSearchQuery = e.target.value.trim();
-          renderPublicProgressView();
-        });
-      }
-
-      document.getElementById("btn-toggle-new-user-form").addEventListener("click", () => {
-        const drawer = document.getElementById("new-user-drawer");
-        drawer.style.display = drawer.style.display === "none" ? "block" : "none";
+      $("public-search-input").addEventListener("input", (e) => {
+        publicSearchQuery = e.target.value.trim();
+        renderPublicProgressView();
       });
 
-      document.getElementById("form-create-user").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nuevo = PrexiaDB.crearNuevoUsuario({
-          nombre: document.getElementById("nu-nombre").value,
-          username: document.getElementById("nu-user").value,
-          carrera: document.getElementById("nu-carrera").value,
-          creditosAprobados: document.getElementById("nu-creditos").value,
-          hsa: document.getElementById("nu-hsa").value
-        });
-        document.getElementById("nu-nombre").value = "";
-        document.getElementById("nu-user").value = "";
-        document.getElementById("new-user-drawer").style.display = "none";
-        showToast(`Nuevo integrante creado con barra en 0 PP: ${nuevo.nombre} en Nivel ${nuevo.nivel}.`);
-        renderApp();
-      });
-
-      // Eventos Modal Git
-      document.getElementById("btn-open-git-modal").addEventListener("click", window.abrirModalGit);
-
-      document.getElementById("btn-save-local-git").addEventListener("click", async () => {
-        const fb = document.getElementById("local-git-feedback");
-        fb.style.display = "block";
-        fb.style.color = "var(--ink)";
-        fb.textContent = "Guardando en data/prexia-users-db.json y ejecutando git commit...";
-        try {
-          const msg = document.getElementById("git-commit-msg").value;
-          const doPush = document.getElementById("git-do-push").checked;
-          const res = await PrexiaDB.guardarEnServidorGitLocal(msg, doPush);
-          fb.style.color = "#0f652e";
-          fb.innerHTML = `✓ Guardado en <code>data/prexia-users-db.json</code> · Commit: <strong>${res.git.lastCommit || "OK"}</strong>`;
-          showToast("Base de datos guardada y confirmada en Git local.");
-          updateTopStatusBar();
-        } catch (err) {
-          fb.style.color = "#b45309";
-          fb.innerHTML = `Aviso: Para commit directo en disco local, inicia <code>python3 scripts/servidor_prexia_git.py</code> o descarga el archivo JSON abajo. (Tus cambios ya están guardados en el navegador).`;
-        }
-      });
-
-      document.getElementById("btn-save-github-api").addEventListener("click", async () => {
-        const fb = document.getElementById("gh-api-feedback");
-        fb.style.display = "block";
-        fb.style.color = "var(--ink)";
-        fb.textContent = "Conectando con GitHub API...";
-        try {
-          const repoFull = document.getElementById("gh-repo").value.trim().split("/");
-          const token = document.getElementById("gh-token").value.trim();
-          const msg = document.getElementById("git-commit-msg").value.trim();
-          await PrexiaDB.guardarEnGitHubAPI({
-            token,
-            owner: repoFull[0] || "carlmarx17",
-            repo: repoFull[1] || "proyectoprexia",
-            commitMessage: msg
-          });
-          fb.style.color = "#0f652e";
-          fb.textContent = "✓ Commit subido directamente a GitHub en data/prexia-users-db.json.";
-          showToast("Cambios guardados en el repositorio de GitHub.");
-          updateTopStatusBar();
-        } catch (err) {
-          fb.style.color = "#991b1b";
-          fb.textContent = "Error: " + err.message;
-        }
-      });
-
-      document.getElementById("import-json-input").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            PrexiaDB.importarJSONDesdeTexto(reader.result);
-            showToast("Base de datos JSON importada correctamente.");
+      // ── TIEMPO REAL ──
+      // Si la persona está escribiendo en algo que se redibuja, se espera a que termine.
+      let redibujoPendiente = false;
+      const ocupado = () => {
+        const a = document.activeElement;
+        return Boolean(a && (a.id === "st-penalty-detail-input" || a.id === "master-week-slider" || (a.tagName === "SELECT" && a.closest("section"))));
+      };
+      document.addEventListener("focusout", () =>
+        setTimeout(() => {
+          if (redibujoPendiente && !ocupado()) {
+            redibujoPendiente = false;
             renderApp();
-          } catch (err) {
-            alert(err.message);
           }
-        };
-        reader.readAsText(file);
-      });
+        })
+      );
 
-      document.getElementById("btn-reset-db").addEventListener("click", () => {
-        PrexiaDB.resetToFactoryGitDB();
-        showToast("Base de datos restaurada al estado inicial (todas las barras en 0 PP).");
-        renderApp();
-      });
-
-      // Sincronizar con data/prexia-users-db.json al iniciar y soportar ?user= y ?view=progreso
-      PrexiaDB.syncFromCanonicalJSON("../../data/prexia-users-db.json").then(() => {
-        const params = new URLSearchParams(window.location.search);
-        const autoUser = params.get("user");
-        const viewParam = params.get("view");
-        if (viewParam === "progreso") {
-          activePlatformTab = "progreso";
-        } else if (autoUser) {
-          activePlatformTab = "portal";
-          PrexiaDB.login(autoUser, "123");
+      PrexiaDB.onRealtimeUpdate((ev) => {
+        if (ev.tipo === "contacto") {
+          showToast(`Nueva solicitud de contacto: ${ev.nombre} (${ev.motivo})`);
+          return;
         }
-        renderApp();
+        if (ev.tipo === "presencia" || ev.tipo === "conexion") {
+          updateTopStatusBar();
+          return;
+        }
+        if (ocupado()) {
+          redibujoPendiente = true;
+          updateTopStatusBar();
+        } else {
+          renderApp();
+        }
+        if (ev.externo) {
+          const ultima = PrexiaDB.getEstado().ultimaAccion;
+          showToast(ultima ? `${ultima.actor}: ${ultima.accion}` : "El tablero se actualizó.");
+        }
       });
+
+      if (new URLSearchParams(location.search).get("view") === "progreso") activePlatformTab = "progreso";
+      renderApp();
+      PrexiaDB.iniciar();
     })();
   </script>
 </body>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual de usuario · Plataforma PREXIA</title>
+  <meta name="description" content="Cómo entrar a la plataforma PREXIA, leer tu avance y enviar entregables.">
+  <link rel="icon" type="image/png" href="../assets/logos/isotipo-prexia.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <link rel="stylesheet" href="../assets/manual.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="../../index.html">
+      <img src="../assets/logos/logo-prexia-header.png" alt="PREXIA, portada" style="height:32px;width:auto;">
+      <span class="brand-sub">Manual de usuario</span>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="../../index.html">Portada Principal</a>
+      <a href="plataforma-prexia.html">Plataforma</a>
+      <a href="manual-usuario.html" aria-current="page" class="active">Manual de usuario</a>
+      <a href="manual-admin.html">Manual de administrador</a>
+    </nav>
+  </div>
+</header>
+
+<main class="shell manual">
+  <nav class="manual-indice" aria-labelledby="indice-titulo">
+    <h2 id="indice-titulo">En este manual</h2>
+    <ol>
+      <li><a href="#entrar">Entrar por primera vez</a></li>
+      <li><a href="#expediente">Leer tu expediente</a></li>
+      <li><a href="#puntos">Cómo se calculan tus puntos</a></li>
+      <li><a href="#entregables">Enviar un entregable</a></li>
+      <li><a href="#multiplicadores">Multiplicadores</a></li>
+      <li><a href="#incumplimientos">Incumplimientos y alerta roja</a></li>
+      <li><a href="#niveles">Niveles</a></li>
+      <li><a href="#publico">Qué ven los demás</a></li>
+      <li><a href="#cuenta">Contraseña y sesión</a></li>
+      <li><a href="#problemas">Si algo no funciona</a></li>
+    </ol>
+  </nav>
+
+  <article class="manual-texto">
+    <h1 id="contenido" tabindex="-1">Manual de usuario</h1>
+    <p class="entrada">Para integrantes de la línea: cómo entrar, entender tu avance y enviar tus entregables.</p>
+    <div class="manual-acciones">
+      <a class="principal" href="plataforma-prexia.html">Abrir la plataforma</a>
+      <button type="button" onclick="print()">Imprimir o guardar en PDF</button>
+    </div>
+
+    <section id="entrar">
+      <h2>Entrar por primera vez</h2>
+      <p>La coordinación te entrega en privado un usuario y una clave temporal.</p>
+      <ol>
+        <li>Abre la plataforma y elige la pestaña <span class="btn">Iniciar sesión</span>.</li>
+        <li>Escribe tu usuario, o tu correo registrado, y la clave temporal.</li>
+        <li>El sistema te pedirá crear tu propia contraseña: mínimo 10 caracteres y sin incluir tu usuario.</li>
+        <li>Pulsa <span class="btn">Guardar contraseña</span>. Se abre tu expediente.</li>
+      </ol>
+      <p>Hasta que cambies la clave temporal no podrás usar nada más.</p>
+    </section>
+
+    <section id="expediente">
+      <h2>Leer tu expediente</h2>
+      <p>Está en la pestaña <span class="btn">Mi expediente</span>. Arriba aparecen tu nivel, tu barra de rendimiento y la semana activa. Debajo hay cuatro indicadores:</p>
+      <ul>
+        <li><strong>Puntos / Hora Acumulados:</strong> horas que la coordinación te ha acreditado frente a las que pactaste.</li>
+        <li><strong>Meta Exigida:</strong> puntos que necesitas esta semana.</li>
+        <li><strong>Bonificación Multiplicadores:</strong> puntos extra por logros.</li>
+        <li><strong>Resta por Incumplimiento:</strong> anotaciones que tienes, de 3.</li>
+      </ul>
+      <p>Más abajo están tus entregables, insignias, el historial por semana y la bitácora con cada cambio en tu expediente.</p>
+      <p>No hace falta recargar: cuando la coordinación cambia algo, lo ves al instante. El punto verde <span class="btn">En vivo</span>, arriba a la izquierda, confirma que estás conectado.</p>
+    </section>
+
+    <section id="puntos">
+      <h2>Cómo se calculan tus puntos</h2>
+      <p>Los Puntos Prexia (PP) empiezan en 0 y salen de esta cuenta:</p>
+      <p><strong>Horas acreditadas × 100 + bono de multiplicadores − incumplimientos</strong></p>
+      <ul>
+        <li>Cada hora acreditada vale 100 PP.</li>
+        <li>El bono es un porcentaje de tu pacto semanal, no de las horas que hiciste.</li>
+        <li>Cada incumplimiento resta 50 PP.</li>
+        <li>La coordinación también puede sumar puntos extra por una actividad.</li>
+      </ul>
+      <p>La meta es tu pacto de horas × 100, y sube 1% cada semana: 100% en la semana 1 y 115% en la semana 16.</p>
+      <div class="ejemplo">
+        <h3>Ejemplo</h3>
+        <p>Pactaste 5 horas y vamos en la semana 3, así que tu meta es 500 × 102% = <strong>510 PP</strong>.</p>
+        <p>Te acreditaron 4 horas (400 PP) y un multiplicador de +5% (25 PP), y tienes una anotación (−50 PP). Tu total es <strong>375 PP</strong>, el 74% de la meta.</p>
+      </div>
+    </section>
+
+    <section id="entregables">
+      <h2>Enviar un entregable</h2>
+      <ol>
+        <li>En tu expediente, baja hasta <strong>3. Registrar entregable</strong>.</li>
+        <li>Escribe un título claro, por ejemplo «Informe de diagnóstico, empresa X».</li>
+        <li>Indica las horas que invertiste, hasta 12 por entregable y en medias horas.</li>
+        <li>Si cumpliste la condición de un multiplicador, elígelo. Puede ser de cualquier nivel.</li>
+        <li>Si quieres, propón una insignia.</li>
+        <li>Pulsa <span class="btn">Enviar a revisión</span>.</li>
+      </ol>
+      <p>Aparecerá en tu lista con uno de estos estados:</p>
+      <ul>
+        <li><strong>Pendiente:</strong> la coordinación aún no lo revisa. Todavía no suma puntos.</li>
+        <li><strong>Aprobado:</strong> ya sumó sus horas, el multiplicador y la insignia.</li>
+        <li><strong>Rechazado:</strong> no suma. Pregunta el motivo a la coordinación y, si corresponde, envía uno nuevo.</li>
+      </ul>
+      <div class="aviso">
+        <p>Revisa antes de enviar: un entregable enviado no se puede editar ni borrar. Puedes tener hasta 20 pendientes a la vez. La plataforma no recibe archivos, así que entrega el documento por el canal habitual.</p>
+      </div>
+    </section>
+
+    <section id="multiplicadores">
+      <h2>Multiplicadores</h2>
+      <p>Son bonos por logros concretos. Puedes ganar los de cualquier nivel si asumes una tarea de ese nivel. Cada uno se acredita una sola vez mientras esté activo.</p>
+      <div class="tabla">
+        <table>
+          <caption>Multiplicadores por nivel</caption>
+          <thead><tr><th scope="col">Multiplicador</th><th scope="col">Nivel</th><th scope="col">Bono</th><th scope="col">Cuándo se gana</th></tr></thead>
+          <tbody id="tabla-multiplicadores"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="incumplimientos">
+      <h2>Incumplimientos y alerta roja</h2>
+      <p>La coordinación registra una anotación cuando incumples la fecha y hora de una entrega o encuentro sin justa causa. Cada una resta 50 PP.</p>
+      <p>Con 3 anotaciones tu barra se pone en rojo, y deja de contar como meta superada aunque tengas los puntos.</p>
+      <p>En tu expediente ves la fecha y el detalle de cada una. Si crees que hay un error, habla con la coordinación, que puede retirarla y devolverte los puntos.</p>
+    </section>
+
+    <section id="niveles">
+      <h2>Niveles</h2>
+      <p>Tu nivel depende de tu avance en la carrera, sobre 172 créditos. La coordinación también puede ascenderte antes.</p>
+      <div class="tabla">
+        <table>
+          <caption>Los cuatro niveles</caption>
+          <thead><tr><th scope="col">Nivel</th><th scope="col">Rol</th><th scope="col">Avance de carrera</th><th scope="col">Créditos</th></tr></thead>
+          <tbody id="tabla-niveles"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="publico">
+      <h2>Qué ven los demás</h2>
+      <p>El tablero <span class="btn">Progreso general</span> es público: cualquiera lo ve sin cuenta.</p>
+      <div class="tabla">
+        <table>
+          <caption>Quién ve cada dato</caption>
+          <thead><tr><th scope="col">Dato</th><th scope="col">Público</th><th scope="col">Tú y la coordinación</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Nombre, programa, nivel, habilidades e insignias</th><td data-col="Público">Sí</td><td data-col="Tú y la coordinación">Sí</td></tr>
+            <tr><th scope="row">Horas, puntos y multiplicadores</th><td data-col="Público">Sí</td><td data-col="Tú y la coordinación">Sí</td></tr>
+            <tr><th scope="row">Cantidad de anotaciones</th><td data-col="Público">Sí</td><td data-col="Tú y la coordinación">Sí</td></tr>
+            <tr><th scope="row">Motivo y detalle de las anotaciones</th><td data-col="Público">No</td><td data-col="Tú y la coordinación">Sí</td></tr>
+            <tr><th scope="row">Correo y usuario</th><td data-col="Público">No</td><td data-col="Tú y la coordinación">Sí</td></tr>
+            <tr><th scope="row">Bitácora</th><td data-col="Público">No</td><td data-col="Tú y la coordinación">Sí</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cuenta">
+      <h2>Contraseña y sesión</h2>
+      <ul>
+        <li><strong>Cambiarla:</strong> pulsa <span class="btn">Cambiar contraseña</span>, arriba a la derecha. Se cierra tu sesión en los demás dispositivos.</li>
+        <li><strong>Si la olvidaste:</strong> pide a la coordinación una clave temporal. Nadie puede ver tu contraseña, ni siquiera la coordinación.</li>
+        <li><strong>Salir:</strong> pulsa <span class="btn">Cerrar sesión</span>, sobre todo en computadores compartidos. Si no lo haces, la sesión dura 7 días.</li>
+      </ul>
+    </section>
+
+    <section id="problemas">
+      <h2>Si algo no funciona</h2>
+      <h3>«Usuario o contraseña incorrectos»</h3>
+      <p>Usa el botón <span class="btn">Mostrar</span> para revisar lo que escribiste. Si sigue igual, pide una clave temporal. También ocurre si tu cuenta fue desactivada.</p>
+      <h3>«Demasiados intentos»</h3>
+      <p>Tras 5 intentos fallidos el ingreso se bloquea 15 minutos. Espera y vuelve a probar.</p>
+      <h3>«Sin conexión · reintentando»</h3>
+      <p>Revisa tu internet. La página se reconecta sola, y lo que ves puede estar desactualizado hasta entonces.</p>
+      <h3>Mis puntos no subieron</h3>
+      <p>Mira si el entregable sigue en <strong>Pendiente</strong>. Solo suma cuando lo aprueban.</p>
+    </section>
+  </article>
+</main>
+
+<script src="../../assets/prexia-core.js"></script>
+<script>
+  // Las tablas salen de las mismas reglas que usa la plataforma, para que no se desactualicen.
+  const niveles = Object.values(PrexiaCore.LEVELS_CONFIG);
+  document.getElementById("tabla-multiplicadores").innerHTML = PrexiaCore.obtenerTodosLosMultiplicadores()
+    .map((m) => `<tr><th scope="row">${m.nombre}</th><td data-col="Nivel">${m.nivelOrigen}</td><td data-col="Bono">+${m.bono}%</td><td data-col="Cuándo se gana">${m.condicion}</td></tr>`)
+    .join("");
+  document.getElementById("tabla-niveles").innerHTML = niveles
+    .map((n) => `<tr><th scope="row">${n.nivel} · ${n.nombre}</th><td data-col="Rol">${n.rol}</td><td data-col="Avance">${n.rangoPct}</td><td data-col="Créditos">${n.creditosRef}</td></tr>`)
+    .join("");
+</script>
+</body>
+</html>
